@@ -17,7 +17,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
 
       - name: Install
@@ -26,49 +26,29 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      # Build first: react/vue/mcp typecheck against `lovely-alert`'s built
-      # types (dist/index.d.ts), so dist must exist before `pnpm typecheck`.
+      # Build first: the wrappers, catalog, MCP server and docs type-check against core's dist.
       - name: Build
         run: pnpm build
 
       - name: Typecheck
         run: pnpm typecheck
 
+      # Browser tests run against real engines: native <dialog>, top layer, animations.
+      - name: Install browsers
+        run: pnpm --filter lovely-alert exec playwright install --with-deps chromium firefox webkit
+
       - name: Test
         run: pnpm test
 
-      - name: Dist check (bundle-size budget + UMD smoke)
+      - name: Dist check (size budgets + import smoke)
         run: pnpm check:dist
 
-  e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9.15.4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-
-      - name: Install
-        run: pnpm install --frozen-lockfile
-
-      - name: Build packages + docs
-        run: pnpm build
-
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: E2E + a11y (axe)
-        run: pnpm e2e
+      - name: Docs end-to-end (axe, three engines)
+        run: pnpm --filter @lovely-alert/docs e2e
 
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ failure() }}
         with:
           name: playwright-report
-          path: playwright-report/
+          path: apps/docs/playwright-report/
           retention-days: 7

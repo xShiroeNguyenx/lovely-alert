@@ -1,0 +1,80 @@
+---
+layout: ../../layouts/Guide.astro
+title: Theming
+description: Theme tokens with light and dark values, defineTheme() and themeCss(), the solid, glass and minimal skins, and cascade layers.
+---
+import CodeBlock from '../../components/CodeBlock.astro'
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+import { url as siteUrl } from '../../lib/url'
+
+# Theming
+
+<p class="lead">
+Every colour, radius and width is a <code>--la-*</code> custom property. Change them with a few
+tokens in JavaScript, with plain CSS, or by picking a skin. Try it live in the
+<a href={siteUrl('theme-builder/')}>theme builder</a>.
+</p>
+
+## Light, dark and auto
+
+`configure({ theme })` sets the colour scheme of every overlay: `auto` follows the operating
+system, `light` and `dark` force one, and `inherit` uses the `color-scheme` of your page. The
+`theme` option does the same for a single dialog. The theme switch at the top of this site calls
+`configure({ theme })` too.
+
+## defineTheme and themeCss
+
+`defineTheme(tokens)` applies tokens to every dialog and toast and returns the CSS it added.
+A value can be one string, or `{ light, dark }` to follow the colour scheme (it becomes
+`light-dark()`). Values are checked: anything that could break out of the declaration is refused.
+
+<Example id="theme-define" />
+
+`themeCss(tokens)` returns the same CSS without applying it. It is pure and works on a server, so
+you can generate a stylesheet at build time and ship it as a file.
+
+<CodeBlock
+  label="Generate a stylesheet"
+  code={`import { themeCss } from 'lovely-alert'
+
+const css = themeCss({
+  accent: { light: '#6d28d9', dark: '#c4b5fd' },
+  radius: '14px',
+})
+// @layer lovely-alert.skins { :where(.la-dialog, .la-toaster) { --la-accent: light-dark(…); … } }`}
+/>
+
+## Skins
+
+A skin changes tokens and surface treatment, never the markup. `solid` is the default. `glass`
+gives toasts and dialog surfaces a translucent, blurred material (the backdrop is never blurred,
+which keeps opening fast). `minimal` is flat and quiet, with outlined icons. Give `defineTheme` a
+`name` and it becomes a skin of its own, used with the `skin` option or `configure({ skin })`.
+
+<Example id="theme-skins" />
+<Example id="configure-global" />
+
+## Cascade layers
+
+The library's CSS lives in four layers, in this order:
+`lovely-alert.tokens`, `lovely-alert.base`, `lovely-alert.parts` and `lovely-alert.skins`.
+Themes from `defineTheme()` go into `lovely-alert.skins`. Any unlayered CSS of yours beats all of
+them, so overriding needs no `!important` and no specificity tricks:
+
+<CodeBlock
+  lang="css"
+  label="Override with plain CSS"
+  code={`/* Unlayered: wins over every lovely-alert layer. */
+.la-dialog {
+  --la-accent: oklch(0.55 0.2 285);
+  --la-radius: 18px;
+}
+.la-dialog.checkout {
+  --la-width: 34rem;
+}`}
+/>
+
+## Tokens
+
+<Options section="theme" />

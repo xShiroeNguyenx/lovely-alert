@@ -1,0 +1,28 @@
+---
+layout: ../../layouts/Guide.astro
+title: Effects
+description: confetti() and chime() from lovely-alert/effects.
+---
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+
+# Effects
+
+<p class="lead">
+<code>lovely-alert/effects</code> has two small extras for moments worth celebrating. They live in
+their own entry point, so they cost nothing until you import them.
+</p>
+
+## Confetti and chime
+
+`confetti(options?)` draws a short burst on a canvas above everything, open dialogs included, and
+resolves when the last piece is gone. With `prefers-reduced-motion: reduce` it does nothing.
+
+`chime(tone?, volume?)` plays a short synthesized cue for a tone. Browsers only allow sound after
+a user gesture, so call it from a click handler.
+
+<Example id="effects-celebrate" />
+
+## Options
+
+<Options section="confetti" />

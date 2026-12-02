@@ -1,0 +1,485 @@
+@layer lovely-alert.base {
+  :root[data-la-scroll-lock] {
+    overflow: hidden;
+  }
+
+  /* The <dialog> is a transparent, viewport-sized stage; the visible box is .la-surface. */
+  .la-dialog {
+    position: fixed;
+    inset: 0;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: transparent;
+    color: var(--la-on-surface);
+    font-family: var(--la-font);
+    container: la-dialog / inline-size;
+  }
+  .la-dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+  .la-dialog:focus-visible {
+    outline: none;
+  }
+
+  .la-dialog::backdrop {
+    /* A vignette: lighter around the dialog, deeper towards the edges. */
+    background: radial-gradient(
+      circle at 50% 42%,
+      var(--la-backdrop),
+      color-mix(in oklch, var(--la-backdrop), black 35%) 120%
+    );
+    transition: opacity 200ms ease-out;
+  }
+  .la-dialog::backdrop {
+    opacity: calc(1 - var(--la-drag, 0));
+  }
+  .la-dialog[data-la-dragging]::backdrop {
+    transition: none;
+  }
+  .la-dialog[open]::backdrop {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .la-dialog[data-la-state="closing"]::backdrop {
+    opacity: 0;
+  }
+  /* Only the bottom dialog dims the page; stacking dims once, not N times. */
+  .la-dialog:not([data-la-depth="0"])::backdrop {
+    background: transparent;
+  }
+}
+
+@layer lovely-alert.parts {
+  .la-surface {
+    position: relative;
+    box-sizing: border-box;
+    inline-size: min(100% - 2rem, var(--la-width));
+    margin: 1rem;
+    padding: 1.625rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.375rem 1.125rem;
+    overflow: clip;
+    border-radius: var(--la-radius);
+    /* A wash of the tone colour bleeds in from the icon's corner. */
+    background:
+      radial-gradient(
+        120% 95% at 0% 0%,
+        color-mix(in oklch, var(--la-tone) var(--la-wash), transparent),
+        transparent 64%
+      ),
+      var(--la-surface);
+    box-shadow:
+      var(--la-shadow),
+      0 30px 90px -30px color-mix(in oklch, var(--la-tone) var(--la-glow), transparent);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: start;
+    transition:
+      scale var(--la-spring-soft-duration) var(--la-spring-soft),
+      translate var(--la-spring-soft-duration) var(--la-spring-soft),
+      filter 200ms ease-out;
+  }
+  /* A dialog with another one on top of it steps back. */
+  .la-dialog[data-la-covered] > .la-surface {
+    scale: 0.95;
+    translate: 0 -10px;
+    filter: brightness(0.94);
+  }
+
+  .la-icon {
+    grid-column: 1;
+    display: grid;
+    place-items: center;
+    position: relative;
+    inline-size: 2.875rem;
+    block-size: 2.875rem;
+    border-radius: 32%;
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklch, var(--la-tone) 72%, white),
+      var(--la-tone) 62%
+    );
+    color: var(--la-on-tone);
+    box-shadow:
+      0 0 0 5px color-mix(in oklch, var(--la-tone) 15%, transparent),
+      0 10px 22px -8px color-mix(in oklch, var(--la-tone) 80%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 0.35);
+    animation: la-badge var(--la-spring-bouncy-duration) 70ms var(--la-spring-bouncy) backwards;
+  }
+  /* One ripple as the badge lands. */
+  .la-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--la-tone);
+    border-radius: inherit;
+    opacity: 0;
+    animation: la-ring 900ms 260ms ease-out;
+  }
+  .la-icon[data-la-custom] {
+    background: color-mix(in oklch, var(--la-tone) 12%, transparent);
+    color: var(--la-tone);
+    box-shadow: none;
+  }
+  .la-icon[data-la-custom]::after {
+    content: none;
+  }
+  .la-icon-svg {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .la-icon-dot {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .la-eyebrow {
+    color: var(--la-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  /* The handle a bottom sheet is dragged down by; hidden for centred dialogs. */
+  .la-grabber {
+    display: none;
+    position: relative;
+    grid-column: 1 / -1;
+    justify-self: center;
+    inline-size: 2.25rem;
+    block-size: 0.3125rem;
+    margin-block: -0.625rem -0.5rem;
+    border-radius: 99px;
+    background: color-mix(in oklch, var(--la-on-surface) 22%, transparent);
+    cursor: grab;
+    touch-action: none;
+  }
+  /* A finger-sized hit area around the thin bar. */
+  .la-grabber::after {
+    content: "";
+    position: absolute;
+    inset: -0.875rem -2.5rem;
+  }
+  .la-dialog[data-la-dragging] .la-grabber {
+    cursor: grabbing;
+  }
+
+  .la-content {
+    grid-column: 2;
+    display: grid;
+    gap: 0.3rem;
+    align-content: center;
+    min-inline-size: 0;
+  }
+  /* Content settles in just behind the surface. Skipped on update() so edits do not flicker. */
+  .la-dialog:not([data-la-updated]) :is(.la-content, .la-body, .la-actions) {
+    animation: la-rise 440ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .la-dialog:not([data-la-updated]) .la-content {
+    animation-delay: 50ms;
+  }
+  .la-dialog:not([data-la-updated]) :is(.la-body, .la-actions) {
+    animation-delay: 110ms;
+  }
+  .la-surface:not(:has(> .la-icon)) > .la-content {
+    grid-column: 1 / -1;
+  }
+  .la-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .la-description {
+    margin: 0;
+    color: var(--la-muted);
+    text-wrap: pretty;
+  }
+  .la-body,
+  .la-error,
+  .la-actions {
+    grid-column: 1 / -1;
+  }
+  .la-error {
+    color: var(--la-danger);
+    font-size: 0.875rem;
+  }
+  .la-error[hidden] {
+    display: none;
+  }
+  /* Read by screen readers, never seen. */
+  .la-status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .la-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+
+  .la-btn {
+    appearance: none;
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: 2.625rem;
+    margin: 0;
+    padding: 0.55rem 1.15rem;
+    border: 0;
+    border-radius: var(--la-radius-control);
+    background-color: color-mix(in oklch, var(--la-on-surface) 7%, transparent);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 150ms ease-out,
+      filter 150ms ease-out,
+      scale 150ms ease-out;
+  }
+  .la-btn:hover {
+    background-color: color-mix(in oklch, var(--la-on-surface) 12%, transparent);
+  }
+  .la-btn:active {
+    scale: 0.96;
+  }
+  /* Filled actions: a soft top sheen, a hairline highlight and a shadow in their own colour. */
+  .la-btn[data-la-variant="primary"],
+  .la-btn[data-la-variant="danger"] {
+    --la-btn-bg: var(--la-accent);
+    background-color: var(--la-btn-bg);
+    background-image: linear-gradient(to bottom, oklch(1 0 0 / 0.16), transparent 72%);
+    color: var(--la-on-accent);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.2),
+      0 1px 2px oklch(0 0 0 / 0.25),
+      0 8px 16px -8px color-mix(in oklch, var(--la-btn-bg) 75%, transparent);
+  }
+  .la-btn[data-la-variant="danger"] {
+    --la-btn-bg: var(--la-danger);
+    color: var(--la-on-tone);
+  }
+  .la-btn[data-la-variant="primary"]:hover,
+  .la-btn[data-la-variant="danger"]:hover {
+    background-color: var(--la-btn-bg);
+    filter: brightness(1.1);
+  }
+  .la-btn:focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--la-on-surface) 70%, transparent);
+    outline-offset: 2px;
+  }
+  .la-btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* Pending confirm: the label gives way to a spinner without the button changing size. */
+  .la-btn[aria-busy="true"] {
+    color: transparent;
+    cursor: progress;
+  }
+  .la-btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: auto;
+    border: 2px solid var(--la-on-accent);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: la-spin 700ms linear infinite;
+  }
+
+  .la-close {
+    appearance: none;
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--la-muted);
+    cursor: pointer;
+  }
+  .la-close:hover {
+    background: color-mix(in oklch, var(--la-on-surface) 8%, transparent);
+    color: var(--la-on-surface);
+  }
+  .la-close:focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--la-on-surface) 70%, transparent);
+    outline-offset: 2px;
+  }
+  .la-close .la-icon-svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .la-surface:has(> .la-close) > .la-content {
+    padding-inline-end: 1.75rem;
+  }
+
+  /* Icons draw themselves once the surface has landed. */
+  .la-icon .la-icon-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: la-draw 380ms 160ms ease-out forwards;
+  }
+  .la-icon .la-icon-draw-2 {
+    animation-delay: 260ms;
+  }
+  .la-icon .la-icon-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 0;
+    animation: la-pop var(--la-spring-bouncy-duration) 300ms var(--la-spring-bouncy) forwards;
+  }
+
+  /* Narrow screens: `auto` dialogs become bottom sheets. JS reads --la-presentation. */
+  @container la-dialog (max-width: 30rem) {
+    .la-dialog[data-la-presentation="auto"] > .la-surface {
+      --la-presentation: sheet;
+    }
+  }
+  .la-dialog[data-la-presentation="sheet"] > .la-surface {
+    --la-presentation: sheet;
+  }
+  /* Sheets: show the grabber, and let the header take vertical drags instead of scrolling. */
+  @container la-dialog (max-width: 30rem) {
+    .la-dialog[data-la-presentation="auto"] :is(.la-grabber) {
+      display: block;
+    }
+    .la-dialog[data-la-presentation="auto"] :is(.la-icon, .la-content) {
+      touch-action: none;
+    }
+  }
+  .la-dialog[data-la-presentation="sheet"] .la-grabber {
+    display: block;
+  }
+  .la-dialog[data-la-presentation="sheet"] :is(.la-icon, .la-content) {
+    touch-action: none;
+  }
+  @container la-dialog (max-width: 30rem) {
+    .la-dialog[data-la-presentation="auto"] > .la-surface {
+      align-self: end;
+      inline-size: 100%;
+      margin: 0;
+      padding-block-end: max(1.5rem, env(safe-area-inset-bottom));
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .la-dialog[data-la-presentation="auto"] .la-actions {
+      flex-direction: column-reverse;
+    }
+    .la-dialog[data-la-presentation="auto"] .la-btn {
+      min-block-size: 2.875rem;
+    }
+  }
+  .la-dialog[data-la-presentation="sheet"] > .la-surface {
+    align-self: end;
+    margin-block-end: 0;
+    padding-block-end: max(1.5rem, env(safe-area-inset-bottom));
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* Auto-dismiss countdown along the bottom edge. */
+  .la-timer {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background: var(--la-tone);
+    transform-origin: 0 50%;
+    animation: la-timer var(--la-timer-ms) linear forwards;
+  }
+
+  @keyframes la-timer {
+    to {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes la-badge {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  @keyframes la-ring {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 0;
+      scale: 1.75;
+    }
+  }
+  @keyframes la-rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  @keyframes la-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes la-pop {
+    to {
+      scale: 1;
+    }
+  }
+  @keyframes la-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .la-surface {
+      transition: none;
+    }
+    .la-icon,
+    .la-icon .la-icon-draw,
+    .la-icon .la-icon-dot,
+    .la-dialog :is(.la-content, .la-body, .la-actions) {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+    .la-icon::after {
+      animation: none;
+    }
+  }
+}

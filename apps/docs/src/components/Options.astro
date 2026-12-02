@@ -1,0 +1,47 @@
+---
+// An option table straight from the catalog reference (type, default, description).
+import { type SectionId, sections } from '@lovely-alert/catalog'
+import InlineMarkdown from './InlineMarkdown.astro'
+
+interface Props {
+  section: SectionId
+  /** Show only these options (in this order). */
+  only?: string[]
+  headingLevel?: 'h2' | 'h3' | 'h4'
+  /** Prefix for heading ids, so a section can appear on several pages without clashes. */
+  idPrefix?: string
+}
+
+const { section: id, only, headingLevel: Heading = 'h3', idPrefix = 'options' } = Astro.props
+const section = sections[id]
+const options = Object.entries(section.options).filter(([name]) => !only || only.includes(name))
+if (only) options.sort(([a], [b]) => only.indexOf(a) - only.indexOf(b))
+---
+
+<section class="options" aria-labelledby={`${idPrefix}-${id}`}>
+  <Heading id={`${idPrefix}-${id}`}><code>{section.title}</code></Heading>
+  <p><InlineMarkdown text={section.description} /></p>
+  <dl class="option-list">
+    {
+      options.map(([name, doc]) => (
+        <div class="option">
+          <dt>
+            {name}
+            {doc.required && <span class="req">required</span>}
+          </dt>
+          <dd>
+            <code class="type">{doc.type}</code>
+            <p class="desc">
+              <InlineMarkdown text={doc.description} />
+            </p>
+            {doc.default && (
+              <p class="default">
+                Default: <InlineMarkdown text={doc.default} />
+              </p>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

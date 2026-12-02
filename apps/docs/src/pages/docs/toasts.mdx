@@ -1,0 +1,64 @@
+---
+layout: ../../layouts/Guide.astro
+title: Toasts
+description: Pills that grow into cards, promise toasts, updates by id, positions, swipe to dismiss and a queue.
+---
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+
+# Toasts
+
+<p class="lead">
+A toast with only a title is a compact pill in the inverse colours of the page. Give it a
+description or an action and it becomes a card. Toasts stack into a tidy pile that spreads out
+on hover or focus, can be swiped away, and stay clickable above an open dialog.
+</p>
+
+## Tones
+
+`toast(title, options?)` returns a handle with `id`, `update(patch)` and `dismiss()`. Each tone has
+a shortcut: `toast.success`, `toast.error` (an alias of `toast.danger`), `toast.warning`,
+`toast.info` and `toast.loading`, which keeps its spinner until you update it.
+
+<Example id="toast-variants" />
+
+## Cards and actions
+
+<Example id="toast-action" />
+
+## Promises
+
+`toast.promise(promise, { loading, success, error })` shows a spinner that turns into the result
+in place, and returns the same promise so you can keep using its value. `success` and `error`
+can be functions of the value or the reason, returning text or full toast options.
+
+<Example id="toast-promise" />
+
+## Updating
+
+Change a toast through its handle, or show another toast with the same `id` to replace it
+instead of adding a new one.
+
+<Example id="toast-update" />
+
+## Position and queue
+
+Six positions; `start` and `end` follow the text direction. At most `max` toasts show at once
+(3 by default) and the rest wait their turn. Set the defaults for the whole app with
+`configure({ toast: { position, max, duration } })`.
+
+<Example id="toast-positions" />
+<Example id="toast-queue" />
+
+## Accessibility
+
+Toasts live in a labelled region (its name comes from the locale's `notifications` label).
+Danger toasts have the `alert` role and are announced at once; the others have the `status`
+role and wait for a pause. Hovering or focusing the stack spreads it out and pauses the timers,
+and they also pause while the page is hidden.
+
+## Options
+
+<Options section="toast" />
+<Options section="toastAction" />
+<Options section="toastConfig" />

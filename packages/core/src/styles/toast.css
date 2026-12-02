@@ -1,0 +1,294 @@
+@layer lovely-alert.tokens {
+  /* Toasts are inverted: dark on a light page, light on a dark one, so they never blend in. */
+  :where(.la-toaster) {
+    --la-toast-bg: light-dark(oklch(0.23 0.012 265), oklch(0.975 0.004 265));
+    --la-toast-fg: light-dark(oklch(0.975 0.004 265), oklch(0.2 0.012 265));
+    --la-toast-muted: color-mix(in oklch, var(--la-toast-fg) 66%, transparent);
+    --la-toast-shadow:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.9)),
+      0 0 0 1px light-dark(oklch(1 0 0 / 0.06), oklch(0 0 0 / 0.08)), 0 2px 4px oklch(0 0 0 / 0.1),
+      0 14px 32px -10px oklch(0 0 0 / 0.42);
+    --la-toast-width: 23rem;
+    --la-toast-inset: 1rem;
+  }
+}
+
+@layer lovely-alert.base {
+  /* A popover: lives in the top layer, above page content and (when re-homed) modal dialogs. */
+  .la-toaster {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    inline-size: min(100vw - 2 * var(--la-toast-inset), var(--la-toast-width));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: var(--la-toast-fg);
+    font-family: var(--la-font);
+    /* The region itself is see-through to the pointer; only the stack reacts. */
+    pointer-events: none;
+  }
+  .la-toaster:focus-visible {
+    outline: none;
+  }
+  .la-toaster[data-la-position^="top"] {
+    inset-block-start: var(--la-toast-inset);
+  }
+  .la-toaster[data-la-position^="bottom"] {
+    inset-block-end: max(var(--la-toast-inset), env(safe-area-inset-bottom));
+  }
+  .la-toaster[data-la-position$="start"] {
+    inset-inline-start: var(--la-toast-inset);
+  }
+  .la-toaster[data-la-position$="end"] {
+    inset-inline-end: var(--la-toast-inset);
+  }
+  .la-toaster[data-la-position$="center"] {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  .la-toasts {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: auto;
+    transition: block-size var(--la-spring-soft-duration) var(--la-spring-soft);
+  }
+}
+
+@layer lovely-alert.parts {
+  .la-toast {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding: 0.5rem 1rem 0.5rem 0.625rem;
+    overflow: clip;
+    border-radius: 1.375rem;
+    background: var(--la-toast-bg);
+    box-shadow: var(--la-toast-shadow);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-align: start;
+    cursor: default;
+    user-select: none;
+    touch-action: pan-y;
+    translate: var(--la-swipe, 0px) var(--la-y, 0px);
+    scale: var(--la-s, 1);
+    transition:
+      translate var(--la-spring-snappy-duration) var(--la-spring-snappy),
+      scale var(--la-spring-snappy-duration) var(--la-spring-snappy),
+      border-radius 200ms ease-out;
+  }
+  .la-toast:not(:has(> .la-toast-icon)) {
+    padding-inline-start: 1rem;
+  }
+  .la-toast[data-la-shape="card"] {
+    inline-size: 100%;
+    padding: 0.8125rem 0.875rem;
+    border-radius: 1.125rem;
+  }
+  .la-toast:focus-visible {
+    outline: 2px solid var(--la-toast-bg);
+    outline-offset: 2px;
+  }
+
+  /* Where the stack is anchored, and which edge the receding toasts peek out from. */
+  .la-toaster[data-la-position^="top"] .la-toast {
+    inset-block-start: 0;
+    transform-origin: 50% 100%;
+  }
+  .la-toaster[data-la-position^="bottom"] .la-toast {
+    inset-block-end: 0;
+    transform-origin: 50% 0%;
+  }
+  .la-toaster[data-la-position$="start"] .la-toast {
+    inset-inline-start: 0;
+  }
+  .la-toaster[data-la-position$="end"] .la-toast {
+    inset-inline-end: 0;
+  }
+  .la-toaster[data-la-position$="center"] .la-toast {
+    inset-inline: 0;
+    margin-inline: auto;
+  }
+
+  /* Collapsed: toasts behind the front one take its size and hide their content. */
+  .la-toaster:not([data-la-expanded], [data-la-measuring]) .la-toast:not([data-la-front]) {
+    inline-size: var(--la-front-w);
+    block-size: var(--la-front-h);
+    min-block-size: 0;
+  }
+  .la-toast > * {
+    transition: opacity 160ms ease-out;
+  }
+  .la-toaster:not([data-la-expanded]) .la-toast:not([data-la-front]) > * {
+    opacity: 0;
+  }
+  .la-toast[data-la-swiping] {
+    transition: none;
+  }
+  .la-toast[data-la-leaving] {
+    pointer-events: none;
+  }
+
+  .la-toast-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklch, var(--la-tone) 74%, white),
+      var(--la-tone) 65%
+    );
+    color: var(--la-on-tone);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--la-tone) 26%, transparent);
+    animation: la-toast-pop var(--la-spring-bouncy-duration) var(--la-spring-bouncy) backwards;
+  }
+  .la-toast[data-la-shape="card"] > .la-toast-icon {
+    align-self: start;
+    margin-block-start: 0.0625rem;
+  }
+  .la-toast[data-la-tone="loading"] > .la-toast-icon,
+  .la-toast-icon[data-la-custom] {
+    background: transparent;
+    color: inherit;
+    box-shadow: none;
+  }
+  .la-toast-icon .la-icon-svg {
+    inline-size: 0.9375rem;
+    block-size: 0.9375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .la-toast-icon .la-icon-dot {
+    fill: currentColor;
+    stroke: none;
+  }
+  .la-toast-icon .la-icon-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: la-toast-draw 320ms 120ms ease-out forwards;
+  }
+  .la-toast-spinner {
+    box-sizing: border-box;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 2px solid color-mix(in oklch, currentColor 28%, transparent);
+    border-block-start-color: currentColor;
+    border-radius: 50%;
+    animation: la-toast-spin 700ms linear infinite;
+  }
+
+  .la-toast-text {
+    flex: 1 1 auto;
+    display: grid;
+    gap: 0.125rem;
+    min-inline-size: 0;
+  }
+  .la-toast-title {
+    font-weight: 600;
+    letter-spacing: -0.006em;
+    overflow-wrap: anywhere;
+  }
+  .la-toast-description {
+    color: var(--la-toast-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .la-toast-action {
+    appearance: none;
+    flex: none;
+    min-block-size: 2rem;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border: 0;
+    border-radius: 0.625rem;
+    background: color-mix(in oklch, var(--la-toast-fg) 16%, transparent);
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .la-toast-action:hover {
+    background: color-mix(in oklch, var(--la-toast-fg) 26%, transparent);
+  }
+  .la-toast-close {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--la-toast-muted);
+    cursor: pointer;
+  }
+  .la-toast-close:hover {
+    background: color-mix(in oklch, var(--la-toast-fg) 14%, transparent);
+    color: var(--la-toast-fg);
+  }
+  .la-toast-close .la-icon-svg {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .la-toast-action:focus-visible,
+  .la-toast-close:focus-visible {
+    outline: 2px solid var(--la-toast-fg);
+    outline-offset: 1px;
+  }
+
+  @keyframes la-toast-pop {
+    from {
+      scale: 0.3;
+      opacity: 0;
+    }
+  }
+  @keyframes la-toast-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes la-toast-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .la-toasts,
+    .la-toast {
+      transition: none;
+    }
+    .la-toast-icon,
+    .la-toast-icon .la-icon-draw {
+      animation-duration: 1ms;
+      animation-delay: 0ms;
+    }
+  }
+}

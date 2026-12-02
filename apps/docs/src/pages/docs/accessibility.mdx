@@ -1,0 +1,53 @@
+---
+layout: ../../layouts/Guide.astro
+title: Accessibility
+description: What LovelyAlert does for keyboard, screen reader and reduced-motion users, and what is left to you.
+---
+
+# Accessibility
+
+<p class="lead">
+Most of the work is done by the platform. Dialogs are real modal <code>&lt;dialog&gt;</code>
+elements, so the browser handles the parts that hand-made modals usually get wrong.
+</p>
+
+## Dialogs
+
+- **Focus.** Opening a dialog moves focus into it; closing returns focus to the element it came
+  from. The page behind is inert while a modal is open, so Tab cannot leave it.
+- **Safe default focus.** With a `danger` tone, focus starts on the safe choice rather than on the
+  destructive button.
+- **Names and roles.** The title labels the dialog and the description describes it. `confirm()`
+  uses the `alertdialog` role; set `role: 'alertdialog'` yourself on other dialogs that require
+  an answer.
+- **Escape** closes the top dialog only. Use `dismissible: false` (or `{ escape: false }`) when a
+  decision is required, and always keep a visible way out.
+- **Progress and errors.** While `onConfirm` runs, the confirm button shows progress and is marked
+  `aria-busy`. Errors thrown there are shown inside the dialog in an `alert` region, so they are
+  announced.
+
+## Forms
+
+Every field has a real `<label>`. Hints and error messages are linked with `aria-describedby`,
+invalid fields get `aria-invalid`, and the first invalid field receives focus when a submit
+fails. The rich inputs follow the same rules: `otp()` is one real input, and `rating()` is a
+radio group with a name for every star.
+
+## Toasts
+
+Toasts live in a labelled region. Danger toasts use the `alert` role, the rest `status`. Hovering
+or focusing the stack pauses the timers. Swiping is never the only way out: toasts also leave on
+their timer, and `closeButton: true` adds a visible button.
+
+## Motion
+
+With `prefers-reduced-motion: reduce`, the springs, the morph from the button and the sheet
+slide all become a short fade, and confetti is skipped. Spinners keep turning, because they carry
+meaning.
+
+## What stays with you
+
+- Write clear titles and button labels. "Delete project" says more than "OK".
+- Do not put essential information only in a toast that disappears; use a dialog or the page.
+- Check colour contrast when you change tokens. The [theme builder](/theme-builder/) previews
+  both schemes side by side.

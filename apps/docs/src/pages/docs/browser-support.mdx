@@ -1,0 +1,39 @@
+---
+layout: ../../layouts/Guide.astro
+title: Browser support
+description: LovelyAlert 1.0 targets modern browsers - Chrome and Edge 123+, Firefox 129+, Safari 17.5+.
+---
+
+# Browser support
+
+<p class="lead">
+LovelyAlert 1.0 is built for current browsers and leans on features they ship natively instead of
+re-implementing them in JavaScript.
+</p>
+
+| Browser | Minimum version |
+| --- | --- |
+| Chrome, Edge and other Chromium browsers | 123 |
+| Firefox | 129 |
+| Safari (macOS and iOS) | 17.5 |
+
+## What the baseline gives us
+
+- **`<dialog>` and the top layer**: modality, focus handling, `inert` and Escape, with no z-index
+  wars.
+- **Popovers**: toasts sit in the top layer too, so they stay visible and clickable above an open
+  dialog.
+- **`light-dark()` and `oklch()`**: one set of colour tokens serves both schemes.
+- **Container queries**: a dialog decides by its own width whether to present as a sheet.
+- **CSS `linear()` easing**: the springs are precomputed curves, with no animation code at runtime.
+- **Cascade layers and constructable stylesheets**: styles that are easy to override and need no
+  CSP exception.
+
+Newer features are used as progressive enhancements when present, such as invoker commands
+(`commandfor`) for `<lovely-dialog>`, which falls back to a tiny click handler elsewhere.
+
+## Older browsers
+
+There is no legacy build. If you must support older browsers, stay on 0.x for those users or
+load LovelyAlert only where the baseline is met. On the server nothing breaks: importing is safe,
+and a dialog opened without a DOM resolves as dismissed with the reason `unavailable`.

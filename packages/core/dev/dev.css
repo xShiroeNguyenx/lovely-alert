@@ -1,0 +1,255 @@
+/* Styles for the dev playground only. Nothing here ships. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(oklch(0.975 0.004 265), oklch(0.155 0.008 265));
+  --fg: light-dark(oklch(0.2 0.012 265), oklch(0.96 0.004 265));
+  --muted: light-dark(oklch(0.48 0.016 265), oklch(0.72 0.012 265));
+  --card: light-dark(oklch(1 0 0 / 0.72), oklch(0.24 0.01 265 / 0.6));
+  --line: light-dark(oklch(0.2 0.012 265 / 0.1), oklch(1 0 0 / 0.1));
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Soft colour fields behind everything, so backdrops and surfaces have something to sit on. */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.aurora i {
+  position: absolute;
+  inline-size: 46rem;
+  block-size: 46rem;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.4;
+}
+.aurora i:nth-child(1) {
+  inset: -18rem auto auto -12rem;
+  background: oklch(0.72 0.19 300);
+}
+.aurora i:nth-child(2) {
+  inset: -14rem -16rem auto auto;
+  background: oklch(0.78 0.15 215);
+}
+.aurora i:nth-child(3) {
+  inset: 30rem auto auto 28%;
+  background: oklch(0.8 0.16 45);
+  opacity: 0.22;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+}
+.grow {
+  flex: 1;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.mark {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 32%;
+  background: linear-gradient(140deg, oklch(0.72 0.19 300), oklch(0.7 0.17 235));
+  box-shadow: 0 4px 12px -4px oklch(0.7 0.19 280);
+}
+.pill {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.seg button {
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: light-dark(oklch(1 0 0), oklch(0.34 0.012 265));
+  color: var(--fg);
+  box-shadow: 0 1px 3px oklch(0 0 0 / 0.14);
+}
+
+main {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 9rem;
+}
+.hero {
+  padding-block: 3.5rem 1.5rem;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5.2vw, 3.5rem);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.hero p {
+  max-width: 36rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+code {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+  font-size: 0.9em;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+.cta,
+.ghost,
+.corner {
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  border-radius: 13px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: scale 150ms ease-out;
+}
+.cta:active,
+.ghost:active,
+.corner:active,
+.tile:active {
+  scale: 0.97;
+}
+.cta,
+.corner {
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 0 10px 24px -10px oklch(0 0 0 / 0.5);
+}
+.ghost {
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+section {
+  margin-top: 2.75rem;
+}
+h2 {
+  margin: 0 0 0.875rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+.tile {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition:
+    scale 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.tile:hover {
+  border-color: light-dark(oklch(0.2 0.012 265 / 0.24), oklch(1 0 0 / 0.24));
+  box-shadow: 0 12px 28px -16px oklch(0 0 0 / 0.4);
+}
+.tile code {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tile span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.tones {
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+.tones .tile {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.7rem;
+}
+.tones i {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 32%;
+  background: var(--c);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--c) 18%, transparent);
+}
+
+#log {
+  display: block;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--muted);
+  font:
+    0.8125rem ui-monospace,
+    "Cascadia Code",
+    Menlo,
+    monospace;
+}
+.corner {
+  position: fixed;
+  inset-block-end: 1.5rem;
+  inset-inline-start: 1.5rem;
+}
+.positions {
+  flex-wrap: wrap;
+  margin-top: 0.875rem;
+}
+/* Page focus ring only: overlays bring their own. */
+:focus-visible:not(.la-dialog *, .la-toaster *) {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}

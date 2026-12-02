@@ -1,5 +1,15 @@
 # @lovely-alert/vue
 
+## 1.0.0-beta.0
+
+### Major Changes
+
+- Rewritten for lovely-alert 1.0.
+  - The `LovelyAlert` plugin, with a typed `$la`.
+  - `<LaDialog v-model:open>` with slots that keep provide/inject.
+  - `<Toaster>`, and composables that accept VNodes.
+  - The whole core API is re-exported.
+
 ## 0.1.1
 
 ### Patch Changes

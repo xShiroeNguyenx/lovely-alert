@@ -1,147 +1,111 @@
 ---
+import '../styles/global.css'
+import { TOP_NAV } from '../lib/nav'
+import { url } from '../lib/url'
+
 interface Props {
-  title?: string
+  title: string
+  description?: string
+  /** Softer aurora for reading pages. */
+  quiet?: boolean
 }
-const { title = 'LovelyAlert' } = Astro.props
-// Normalize the deploy base ("/" locally, "/<repo>" on GitHub Pages) to no trailing
-// slash, then build links as `${base}/segment` so they resolve under any subpath.
-const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+const {
+  title,
+  description = 'Platform-native dialogs, toasts, forms and sheets with spring motion. Tiny, accessible, themeable, framework-free.',
+  quiet = false,
+} = Astro.props
+const pageTitle = title === 'LovelyAlert' ? title : `${title} · LovelyAlert`
+const here = Astro.url.pathname
+const isCurrent = (path: string) => {
+  const target = url(path)
+  return path === 'docs/'
+    ? here.startsWith(target)
+    : here === target || here === target.slice(0, -1)
+}
+const canonical = Astro.site ? new URL(here, Astro.site).href : undefined
 ---
 
 <!doctype html>
-<html lang="en" data-theme="auto">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="LovelyAlert — a beautiful, modern, accessible alert/modal/toast library." />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      // Apply the saved docs theme before paint to avoid a flash.
-      (() => {
-        const saved = localStorage.getItem('la-docs-theme') || 'auto'
-        document.documentElement.dataset.theme = saved
-      })()
+      // Before first paint, so a stored theme does not flash.
+      try {
+        const mode = localStorage.getItem('la-docs-theme')
+        if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode
+      } catch {}
     </script>
   </head>
   <body>
-    <header class="nav">
-      <a class="brand" href={`${base}/`}>💖 LovelyAlert</a>
-      <nav>
-        <a href={`${base}/`}>Home</a>
-        <a href={`${base}/examples`}>Examples</a>
-        <a href={`${base}/playground`}>Playground</a>
-        <a href="https://github.com/xShiroeNguyenx/lovely-alert" rel="noreferrer">GitHub</a>
-      </nav>
-      <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-        <span id="theme-label">auto</span>
-      </button>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class:list={['aurora', { quiet }]} aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <header class="site-header">
+      <div class="bar">
+        <a class="brand" href={url()}><span class="mark" aria-hidden="true"></span>LovelyAlert</a>
+        <span class="pill">1.0 beta</span>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            {
+              TOP_NAV.map((link) => (
+                <li>
+                  <a href={url(link.path)} aria-current={isCurrent(link.path) ? 'page' : undefined}>
+                    {link.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <div class="header-end">
+          <div class="seg" role="group" aria-label="Colour theme">
+            <button type="button" data-set-theme="auto" aria-pressed="true">Auto</button>
+            <button type="button" data-set-theme="light" aria-pressed="false">Light</button>
+            <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+          </div>
+          <a
+            class="icon-link"
+            href="https://github.com/xShiroeNguyenx/lovely-alert"
+            aria-label="Source on GitHub"
+          >
+            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+              ></path>
+            </svg>
+          </a>
+        </div>
+      </div>
     </header>
 
-    <main><slot /></main>
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
 
-    <footer class="footer">
-      <p>LovelyAlert · MIT · a beautiful, modern alert, toast &amp; modal library + MCP server.</p>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>LovelyAlert · MIT licensed · dialogs that grow out of the thing you touched.</span>
+        <span>
+          <a href={url('docs/')}>Docs</a> · <a href={url('examples/')}>Examples</a> ·{' '}
+          <a href={url('docs/migration/')}>Migrating from 0.x</a>
+        </span>
+      </div>
     </footer>
 
-    <script is:inline>
-      const order = ['auto', 'light', 'dark']
-      const btn = document.getElementById('theme-toggle')
-      const label = document.getElementById('theme-label')
-      const sync = () => {
-        const t = document.documentElement.dataset.theme || 'auto'
-        if (label) label.textContent = t
-      }
-      sync()
-      btn?.addEventListener('click', () => {
-        const current = document.documentElement.dataset.theme || 'auto'
-        const next = order[(order.indexOf(current) + 1) % order.length]
-        document.documentElement.dataset.theme = next
-        localStorage.setItem('la-docs-theme', next)
-        sync()
-      })
-    </script>
+    <script>
+      import { initSite } from '../scripts/site'
 
-    <style is:global>
-      :root {
-        --bg: #ffffff;
-        --fg: #1f2733;
-        --muted: #5b6470;
-        --card: #f7f8fa;
-        --border: #e4e7ec;
-        --primary: #3b82f6;
-        --code-bg: #0f1729;
-        --code-fg: #e6e9f0;
-      }
-      :root[data-theme='dark'] {
-        --bg: #0d1117;
-        --fg: #e7ebf2;
-        --muted: #9aa4b2;
-        --card: #161c28;
-        --border: #2b3344;
-        --code-bg: #05080f;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root[data-theme='auto'] {
-          --bg: #0d1117;
-          --fg: #e7ebf2;
-          --muted: #9aa4b2;
-          --card: #161c28;
-          --border: #2b3344;
-          --code-bg: #05080f;
-        }
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--fg);
-        line-height: 1.6;
-      }
-      a { color: var(--primary); text-decoration: none; }
-      .nav {
-        display: flex;
-        align-items: center;
-        gap: 1.25rem;
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--border);
-        position: sticky;
-        top: 0;
-        background: color-mix(in srgb, var(--bg) 88%, transparent);
-        backdrop-filter: blur(8px);
-        z-index: 10;
-      }
-      .brand { font-weight: 800; font-size: 1.15rem; color: var(--fg); }
-      .nav nav { display: flex; gap: 1rem; margin-left: auto; }
-      .nav nav a { color: var(--muted); font-weight: 600; }
-      .nav nav a:hover { color: var(--fg); }
-      .theme-toggle {
-        border: 1px solid var(--border);
-        background: var(--card);
-        color: var(--fg);
-        border-radius: 999px;
-        padding: 0.4rem 0.9rem;
-        cursor: pointer;
-        font: inherit;
-        font-weight: 600;
-      }
-      main { max-width: 980px; margin: 0 auto; padding: 2.5rem 1.5rem; }
-      .footer {
-        border-top: 1px solid var(--border);
-        color: var(--muted);
-        text-align: center;
-        padding: 2rem 1rem;
-        font-size: 0.9rem;
-      }
-      pre {
-        background: var(--code-bg);
-        color: var(--code-fg);
-        padding: 1rem;
-        border-radius: 12px;
-        overflow-x: auto;
-        font-size: 0.85rem;
-      }
-      code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
-    </style>
+      initSite()
+    </script>
   </body>
 </html>

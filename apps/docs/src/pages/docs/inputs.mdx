@@ -1,0 +1,36 @@
+---
+layout: ../../layouts/Guide.astro
+title: Rich inputs
+description: otp(), rating() and tags() from lovely-alert/inputs, as fields in any form.
+---
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+
+# Rich inputs
+
+<p class="lead">
+<code>lovely-alert/inputs</code> adds three custom fields. They are separate so apps that never use
+them do not download them. Each returns a field you put in <code>fields</code> next to the built-in
+ones, and each value is typed.
+</p>
+
+## One-time codes
+
+`otp()` is a single real input drawn as boxes, so paste, SMS autofill (`autocomplete="one-time-code"`)
+and screen readers work as they do with any input. With `autoSubmit` the form confirms as soon as
+the last character arrives. The value is a `string`.
+
+<Example id="inputs-otp" />
+
+## Rating and tags
+
+`rating()` is a group of radio buttons drawn as stars (value: `number | null`). `tags()` turns
+typed or pasted text into removable tags (value: `string[]`).
+
+<Example id="inputs-rating-tags" />
+
+## Options
+
+<Options section="otp" />
+<Options section="rating" />
+<Options section="tags" />

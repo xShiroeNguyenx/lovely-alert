@@ -1,0 +1,215 @@
+@layer lovely-alert.parts {
+  /* One-time code: one real input stretched over the boxes. */
+  .la-otp {
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  .la-otp-slots {
+    display: grid;
+    grid-template-columns: repeat(var(--la-otp-length), minmax(0, 2.75rem));
+    gap: 0.5rem;
+  }
+  .la-otp-slot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 3.25rem;
+    border: 1px solid var(--la-border);
+    border-radius: var(--la-radius-control);
+    background: color-mix(in oklch, var(--la-on-surface) 3%, var(--la-surface));
+    font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+    font-size: 1.375rem;
+    font-weight: 600;
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  .la-otp-slot[data-la-filled] {
+    animation: la-otp-pop var(--la-spring-bouncy-duration) var(--la-spring-bouncy);
+  }
+  .la-otp-slot[data-la-active] {
+    border-color: var(--la-focus);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--la-focus) 20%, transparent);
+  }
+  /* A blinking caret in the empty box being typed into. */
+  .la-otp-slot[data-la-active]:empty::after {
+    content: "";
+    inline-size: 2px;
+    block-size: 1.4rem;
+    border-radius: 1px;
+    background: currentColor;
+    animation: la-otp-caret 1s steps(1) infinite;
+  }
+  .la-field[data-la-invalid] .la-otp-slot {
+    border-color: var(--la-danger);
+  }
+  .la-otp-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    font-size: 16px;
+    /* Keep selection highlights from showing through the boxes. */
+    letter-spacing: 2.5rem;
+  }
+  .la-otp-input::selection {
+    background: transparent;
+  }
+
+  /* Stars: native radios, visually replaced by their labels. */
+  .la-rating {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .la-rating-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .la-rating-star {
+    display: grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 0.625rem;
+    cursor: pointer;
+    transition:
+      color 120ms ease-out,
+      scale var(--la-spring-bouncy-duration) var(--la-spring-bouncy);
+  }
+  .la-rating-star svg {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    fill: currentColor;
+  }
+  .la-rating-star:hover {
+    scale: 1.12;
+  }
+  /* Colour rules all have zero specificity, so plain source order decides: */
+  /* off by default… */
+  :where(.la-rating-star) {
+    color: color-mix(in oklch, var(--la-on-surface) 18%, transparent);
+  }
+  /* …lit up to the checked star… */
+  :where(
+    .la-rating-star:has(~ .la-rating-input:checked),
+    .la-rating-input:checked + .la-rating-star
+  ) {
+    color: var(--la-warning);
+  }
+  /* …but while hovering, only up to the hovered one. */
+  :where(.la-rating:has(.la-rating-star:hover) .la-rating-star) {
+    color: color-mix(in oklch, var(--la-on-surface) 18%, transparent);
+  }
+  :where(.la-rating-star:has(~ .la-rating-star:hover), .la-rating-star:hover) {
+    color: var(--la-warning);
+  }
+  .la-rating-input:focus-visible + .la-rating-star {
+    outline: 2px solid var(--la-focus);
+    outline-offset: 1px;
+  }
+
+  /* Tags: chips inside something that looks like an input. */
+  .la-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    box-sizing: border-box;
+    min-block-size: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--la-border);
+    border-radius: var(--la-radius-control);
+    background: color-mix(in oklch, var(--la-on-surface) 3%, var(--la-surface));
+    cursor: text;
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  .la-tags:focus-within {
+    border-color: var(--la-focus);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--la-focus) 20%, transparent);
+  }
+  .la-field[data-la-invalid] .la-tags {
+    border-color: var(--la-danger);
+  }
+  .la-tag-list {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .la-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.25rem 0.2rem 0.6rem;
+    border-radius: 99px;
+    background: color-mix(in oklch, var(--la-focus) 14%, transparent);
+    font-size: 0.875rem;
+    font-weight: 550;
+    animation: la-otp-pop var(--la-spring-bouncy-duration) var(--la-spring-bouncy);
+  }
+  .la-tag-remove {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.6;
+  }
+  .la-tag-remove:hover,
+  .la-tag-remove:focus-visible {
+    background: color-mix(in oklch, var(--la-on-surface) 12%, transparent);
+    opacity: 1;
+    outline: none;
+  }
+  .la-tags-input {
+    flex: 1 0 6rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0.25rem;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: max(16px, 0.9375rem);
+  }
+
+  @keyframes la-otp-pop {
+    from {
+      scale: 0.85;
+    }
+  }
+  @keyframes la-otp-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .la-otp-slot,
+    .la-tag {
+      animation: none;
+    }
+  }
+}

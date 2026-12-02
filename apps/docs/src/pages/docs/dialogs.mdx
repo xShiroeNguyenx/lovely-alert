@@ -1,0 +1,108 @@
+---
+layout: ../../layouts/Guide.astro
+title: Dialogs
+description: alert(), confirm() and dialog() — results, actions, async work, stacking, sheets and the morph from the button you pressed.
+---
+import CodeBlock from '../../components/CodeBlock.astro'
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+
+# Dialogs
+
+<p class="lead">
+Three functions open a real modal <code>&lt;dialog&gt;</code> in the top layer. Focus moves into it
+and comes back when it closes; Escape, focus trapping and <code>inert</code> come from the browser.
+</p>
+
+## alert, confirm, dialog
+
+- `alert(title, description?)` shows a message with one button and resolves once it is gone.
+- `confirm(title | options)` resolves `true` only when the confirm action was taken. It is
+  announced as an `alertdialog` and does not close on a backdrop click.
+- `dialog(options)` returns a **handle**: `result`, `update(patch)`, `close(value)`,
+  `dismiss(reason)` and `element`.
+
+<Example id="alert-basic" />
+<Example id="confirm-destructive" />
+
+## Results
+
+`dialog().result` is a promise of a tagged union, so every way out is explicit:
+
+<CodeBlock
+  label="DialogResult"
+  code={`type DialogResult<T> =
+  | { status: 'confirmed'; value: T }
+  | { status: 'denied' }
+  | { status: 'dismissed'; reason: DismissReason }
+// reason: 'cancel' | 'escape' | 'outside' | 'close' | 'timer' | 'replaced'
+//       | 'abort' | 'drag' | 'api' | 'unavailable'`}
+/>
+
+`deny` adds a second, non-dismissing answer, for "Save / Don't save / Cancel" questions:
+
+<Example id="dialog-deny" />
+
+## Tones and content
+
+`tone` picks the icon and colours the confirm button: `neutral`, `success`, `danger`, `warning`,
+`info` or `question`. Strings are always inserted as text. For richer content pass a DOM node,
+`html()` (sanitized by the browser), `trusted()` (inserted as-is, for markup you control) or a
+render function that fills the slot and may return a cleanup.
+
+<Example id="dialog-tones" />
+<Example id="content-markup" />
+<Example id="dialog-custom" />
+
+## Grow from the button
+
+The signature motion: a dialog grows out of the element it came from and shrinks back into it
+when it closes. By default that is the focused element, which is the button you just pressed.
+Pass `from: event` or `from: element` to choose, or `from: false` for the plain entrance. With
+reduced motion it becomes a short fade.
+
+## Async work
+
+`onConfirm` runs when the confirm button is pressed. The button shows progress while it is
+pending. Return a value to resolve with it, return `false` to stay open, or throw: the message
+appears inside the dialog and the user can try again. A `signal` closes the dialog when it aborts.
+
+<Example id="async-confirm" />
+<Example id="async-error" />
+<Example id="async-abort" />
+
+## Update in place
+
+Keep the handle and change the open dialog. It morphs to its new size instead of re-opening.
+
+<Example id="dialog-update" />
+
+## Stacking
+
+What happens when a dialog opens while another is open is up to `stacking`: `stack` (the
+default) puts it on top and Escape closes only the top one, `queue` waits for the others, and
+`replace` dismisses them with the reason `replaced`.
+
+<Example id="stack-nested" />
+<Example id="stack-queue" />
+<Example id="stack-replace" />
+
+## Sheets
+
+With `presentation: 'auto'` (the default) a dialog becomes a bottom sheet on narrow screens,
+decided by a container query on the dialog itself. A sheet can be dragged down to dismiss
+(reason `drag`), and the release keeps the speed of your finger. `'sheet'` and `'dialog'` force
+one or the other.
+
+<Example id="dialog-sheet" />
+
+## Timers and locked dialogs
+
+<Example id="dialog-timer" />
+<Example id="dialog-locked" />
+
+## Options
+
+<Options section="dialog" />
+<Options section="action" />
+<Options section="dismissible" />

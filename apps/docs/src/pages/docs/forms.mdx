@@ -1,0 +1,84 @@
+---
+layout: ../../layouts/Guide.astro
+title: Forms
+description: prompt(), form() and steps() with typed values, built-in fields, async validation and Standard Schema.
+---
+import CodeBlock from '../../components/CodeBlock.astro'
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+
+# Forms
+
+<p class="lead">
+Ask for one value with <code>prompt()</code>, several with <code>form()</code>, or walk through a
+few screens with <code>steps()</code>. The result is typed from your fields, and is
+<code>null</code> when the user dismisses the dialog.
+</p>
+
+## prompt
+
+<Example id="prompt-basic" />
+
+Pass any field as `input` and the result follows its type:
+
+<Example id="prompt-number" />
+
+## form
+
+`fields` is an object of fields by name; the result has one value per name. A field without a
+`type` is a text input. Text fields accept the HTML input types (`email`, `password`, `url`,
+`date`, `color`…); there are also `textarea`, `number`, `range`, `select`, `radio`, `checkbox`
+and `switch`, plus `custom` fields such as the [rich inputs](/docs/inputs/).
+
+<Example id="form-fields" />
+
+## Validation
+
+Checks run in layers, and each message lands next to its field:
+
+1. The browser's own constraints: `required`, `minLength`, `pattern`, `min`, `max`, input types.
+2. Each field's `validate(value)`, which may be async. Return a message to reject the value.
+3. `schema`: any [Standard Schema](https://standardschema.dev) (Zod, Valibot, ArkType…). Its
+   issues are mapped to fields by path, and the result is the schema's output.
+4. The form's `validate(values)` for cross-field rules. Return messages by field name, or one
+   string for the whole form.
+
+<Example id="form-async-validate" />
+<Example id="form-schema" />
+
+With Zod the schema is a one-liner, and the result type comes from it:
+
+<CodeBlock
+  label="Zod schema"
+  code={`import { form } from 'lovely-alert'
+import { z } from 'zod'
+
+const person = await form({
+  title: 'Create an account',
+  schema: z.object({ name: z.string().min(2), age: z.number().min(18) }),
+  fields: { name: { label: 'Name' }, age: { type: 'number', label: 'Age' } },
+})
+// person: { name: string; age: number } | null`}
+/>
+
+`onSubmit` runs with the valid output while the confirm button shows progress. Return `false` to
+keep the form open, or throw to show the error inside it.
+
+<Example id="form-cross-field" />
+
+## steps
+
+`steps()` shows several forms in one dialog with a progress bar. Next validates the current step
+and the content morphs in place; Back keeps what was typed. It resolves with every step's values,
+in order.
+
+<Example id="steps-wizard" />
+
+## Options
+
+<Options section="prompt" only={['input', 'label', 'placeholder', 'value', 'required', 'validate']} />
+<Options section="form" only={['fields', 'body', 'schema', 'validate', 'onSubmit']} />
+<Options section="step" />
+
+Every field type, and the dialog options forms also take, are listed in the
+[API reference](/reference/#fields).

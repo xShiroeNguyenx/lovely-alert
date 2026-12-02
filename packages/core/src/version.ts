@@ -1,2 +1,2 @@
-/** Library version. Auto-synced from package.json by scripts/sync-version.mjs (runs on `pnpm version`). */
-export const VERSION = '0.1.1'
+// Kept in sync with package.json by scripts/sync-version.mjs.
+export const VERSION = '1.0.0-beta.0'

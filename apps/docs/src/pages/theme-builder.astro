@@ -1,0 +1,333 @@
+---
+import { sections } from '@lovely-alert/catalog'
+import ThemeBuilder from '../components/islands/ThemeBuilder'
+import Base from '../layouts/Base.astro'
+import { url } from '../lib/url'
+
+const descriptions = Object.fromEntries(
+  Object.entries(sections.theme.options).map(([name, doc]) => [name, doc.description]),
+)
+---
+
+<Base
+  title="Theme builder"
+  description="Tune LovelyAlert's theme tokens, preview them in light and dark, and export the CSS."
+  quiet
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Theme builder</p>
+      <h1>Make it yours</h1>
+      <p>
+        Change the tokens on the left. The preview shows both colour schemes, the buttons open real
+        overlays with your theme, and the export is what <code>themeCss()</code> produces. See{" "}
+        <a href={url('docs/theming/')}>Theming</a> for how it works.
+      </p>
+    </header>
+    <ThemeBuilder client:load descriptions={descriptions} />
+  </div>
+</Base>
+
+<style is:global>
+  .tb {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding-block-end: 5rem;
+  }
+  .tb > *,
+  .tb-side > *,
+  .tb-card {
+    min-width: 0;
+  }
+  .tb-controls {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .tb-row-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tb-controls fieldset {
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .tb-controls legend {
+    padding: 0 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tb-color-head,
+  .tb-color {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3rem 3rem;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .tb-color-head {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .tb-color {
+    padding-block: 0.2rem;
+  }
+  .tb-name {
+    font-size: 0.875rem;
+    text-transform: capitalize;
+  }
+  .tb-edited {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: none;
+  }
+  .tb input[type='color'] {
+    inline-size: 3rem;
+    block-size: 2rem;
+    padding: 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--bg-raised);
+    cursor: pointer;
+  }
+  .tb-size,
+  .tb-font {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) 3.5rem;
+    gap: 0.6rem;
+    align-items: center;
+    padding-block: 0.3rem;
+  }
+  .tb-font {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
+  .tb-size output {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    text-align: end;
+  }
+  .tb-size input {
+    inline-size: 100%;
+    accent-color: var(--fg);
+  }
+  .tb select,
+  .tb-theme-name input {
+    min-block-size: 2.5rem;
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: var(--bg-raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.875rem;
+    min-width: 0;
+  }
+  .tb-side {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+  }
+  .tb-card {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .tb-card h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tb-previews {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 0.75rem;
+  }
+  .tb-preview {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1rem;
+    border-radius: 14px;
+    font-family: var(--la-font);
+  }
+  .tb-preview.light {
+    color-scheme: light;
+    background: oklch(0.94 0.006 265);
+  }
+  .tb-preview.dark {
+    color-scheme: dark;
+    background: oklch(0.13 0.008 265);
+  }
+  .tb-preview figcaption {
+    color: light-dark(oklch(0.42 0.016 265), oklch(0.78 0.012 265));
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .mock-dialog {
+    display: grid;
+    gap: 0.9rem;
+    max-width: min(100%, var(--la-width));
+    padding: 1.1rem;
+    border-radius: var(--la-radius);
+    background: var(--la-surface);
+    color: var(--la-on-surface);
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--la-on-surface) 12%, transparent),
+      0 18px 40px -18px oklch(0 0 0 / 0.45);
+  }
+  .mock-head {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .mock-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 32%;
+    background: var(--la-question);
+    color: var(--la-on-tone, white);
+    font-weight: 800;
+  }
+  .mock-title {
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .mock-desc {
+    margin: 0.15rem 0 0;
+    color: var(--la-muted);
+    font-size: 0.875rem;
+  }
+  .mock-field {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .mock-input {
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--la-radius-control);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--la-on-surface) 18%, transparent),
+      0 0 0 3px color-mix(in oklch, var(--la-focus) 35%, transparent);
+    font-weight: 400;
+  }
+  .mock-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .mock-btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--la-radius-control);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mock-btn.primary {
+    background: var(--la-accent);
+    color: var(--la-on-accent);
+  }
+  .mock-btn.secondary {
+    background: color-mix(in oklch, var(--la-on-surface) 8%, transparent);
+  }
+  .mock-tones {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .mock-tones span {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: 32%;
+  }
+  .mock-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    max-width: min(100%, var(--la-toast-width));
+    padding: 0.55rem 1rem 0.55rem 0.7rem;
+    border-radius: 99px;
+    background: var(--la-toast-bg);
+    color: var(--la-toast-fg);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .mock-dot {
+    inline-size: 0.9rem;
+    block-size: 0.9rem;
+    border-radius: 50%;
+    background: var(--la-success);
+  }
+  .tb-live {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .tb-open {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tb-export-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .tb-export-head h2 {
+    margin: 0;
+  }
+  .tb-theme-name {
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .tb-hint {
+    margin: 0.35rem 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  /* Wrapped, never scrolled: a scrolling <pre> would need its own tab stop. */
+  .tb-code {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    /* Room for the copy button above the first line. */
+    padding: 2.9rem 1.1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--code-bg);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 60rem) {
+    .tb {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tb-side {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

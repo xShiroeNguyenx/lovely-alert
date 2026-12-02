@@ -1,72 +1,74 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 /**
- * Post-build hardening gate for the published core bundle:
- *  1. Bundle-size budget — fail if the gzipped ESM/UMD grows past the ceiling.
- *  2. UMD smoke — require the CJS/UMD build in Node and assert the public API
- *     is wired up (catches a broken build before it ships to npm/CDN).
- *
- * Run AFTER `pnpm --filter lovely-alert build`. Exits non-zero on any failure.
+ * Post-build smoke test of the published core files, in Node (no DOM):
+ *  - every entry imports and exposes its API,
+ *  - nothing touches the DOM at import time, and opening without a DOM resolves,
+ *  - VERSION matches package.json,
+ *  - the files package.json points at exist.
+ * Size budgets live in packages/core/scripts/size.ts (run by `pnpm check:dist` too).
+ * Run AFTER `pnpm build`. Exits non-zero on any failure.
  */
-import { gzipSync } from 'node:zlib'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const distDir = join(root, 'packages', 'core', 'dist')
-const esm = join(distDir, 'lovely-alert.js')
-const umd = join(distDir, 'lovely-alert.umd.cjs')
-
-// Gzipped-size ceilings (bytes). Generous headroom over the current ~14.5 kB ESM;
-// tighten over time. Bumping these should be a deliberate, reviewed change.
-const BUDGET = {
-  [esm]: 22 * 1024,
-  [umd]: 20 * 1024,
-}
-
-const kb = (n) => `${(n / 1024).toFixed(2)} kB`
+const core = join(root, 'packages', 'core')
+const pkg = JSON.parse(readFileSync(join(core, 'package.json'), 'utf8'))
 let failed = false
-
-for (const file of [esm, umd]) {
-  if (!existsSync(file)) {
-    console.error(`✗ missing ${file} — run \`pnpm --filter lovely-alert build\` first`)
-    failed = true
-    continue
-  }
-  const size = gzipSync(readFileSync(file)).length
-  const budget = BUDGET[file]
-  const ok = size <= budget
-  console.log(
-    `${ok ? '✓' : '✗'} ${file.split(/[\\/]/).pop()} gzip ${kb(size)} (budget ${kb(budget)})`,
-  )
-  if (!ok) failed = true
+const fail = (message) => {
+  console.error(`✗ ${message}`)
+  failed = true
 }
 
-// UMD smoke: the .umd.cjs is CommonJS, so Node can require it directly (no DOM
-// needed — style injection is guarded behind hasDOM()).
-if (existsSync(umd)) {
-  try {
-    const require = createRequire(import.meta.url)
-    const mod = require(umd)
-    const la = mod?.la ?? mod?.default?.la
-    if (typeof la?.success !== 'function' || typeof la?.open !== 'function') {
-      console.error('✗ UMD smoke: la.success / la.open not callable on the UMD export')
-      failed = true
-    } else if (typeof mod.VERSION !== 'string') {
-      console.error('✗ UMD smoke: VERSION export missing')
-      failed = true
-    } else {
-      console.log(`✓ UMD smoke: la API present, VERSION ${mod.VERSION}`)
-    }
-  } catch (error) {
-    console.error(`✗ UMD smoke threw: ${error?.message ?? error}`)
-    failed = true
+// Every path in "exports" must exist.
+const targets = Object.values(pkg.exports).flatMap((target) =>
+  typeof target === 'string' ? [target] : Object.values(target),
+)
+for (const target of targets) {
+  if (target === './package.json') continue
+  if (!existsSync(join(core, target))) fail(`exports points at a missing file: ${target}`)
+}
+
+const load = (file) => import(pathToFileURL(join(core, 'dist', file)).href)
+const expect = (mod, name, names) => {
+  const missing = names.filter((key) => typeof mod[key] !== 'function')
+  if (missing.length) fail(`${name}: missing exports ${missing.join(', ')}`)
+}
+
+try {
+  const main = await load('index.js')
+  expect(main, 'lovely-alert', [
+    'alert',
+    'confirm',
+    'dialog',
+    'toast',
+    'form',
+    'prompt',
+    'steps',
+    'createLovely',
+    'configure',
+    'defineTheme',
+    'themeCss',
+  ])
+  expect(await load('inputs.js'), 'lovely-alert/inputs', ['otp', 'rating', 'tags'])
+  expect(await load('effects.js'), 'lovely-alert/effects', ['confetti', 'chime'])
+  // The elements entry registers custom elements on import; without a DOM it must not throw.
+  expect(await load('elements.js'), 'lovely-alert/elements', ['defineElements'])
+
+  if (main.VERSION !== pkg.version) {
+    fail(`VERSION ${main.VERSION} does not match package.json ${pkg.version}`)
   }
+  const result = await main.dialog({ title: 'ssr' }).result
+  if (result?.reason !== 'unavailable')
+    fail('dialog() without a DOM did not resolve as unavailable')
+  main.toast('ssr').dismiss()
+} catch (error) {
+  fail(`import smoke threw: ${error?.stack ?? error}`)
 }
 
 if (failed) {
   console.error('\ndist check FAILED')
   process.exit(1)
 }
-console.log('\ndist check passed')
+console.log(`✓ every entry imports in Node, server-safe, VERSION ${pkg.version}`)

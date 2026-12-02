@@ -1,60 +1,170 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LovelyAlert — dev playground</title>
-    <style>
-      :root { color-scheme: light dark; }
-      body {
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        margin: 0;
-        min-height: 100vh;
-        background: #0b0f1a;
-        color: #e6e9f0;
-        display: grid;
-        place-items: center;
-      }
-      main { width: min(680px, 92vw); padding: 2.5rem 0; text-align: center; }
-      h1 { margin: 0 0 0.25rem; font-size: 2rem; }
-      p.sub { margin: 0 0 1.75rem; color: #9aa4b2; }
-      .grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-      button {
-        font: inherit;
-        font-weight: 600;
-        padding: 0.85rem 1rem;
-        border-radius: 12px;
-        border: 1px solid #2b3344;
-        background: #161c28;
-        color: #e6e9f0;
-        cursor: pointer;
-      }
-      button:hover { border-color: #3b82f6; }
-      .bar { margin-top: 1.5rem; display: flex; gap: 0.6rem; align-items: center; justify-content: center; }
-      code { background: #1b2233; padding: 0.15em 0.45em; border-radius: 6px; }
-    </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LovelyAlert dev</title>
+    <link rel="stylesheet" href="/dev/dev.css" />
   </head>
   <body>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <header class="top">
+      <span class="brand"><span class="mark"></span>LovelyAlert</span>
+      <span class="pill">1.0 beta</span>
+      <span class="grow"></span>
+      <div class="seg">
+        <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-theme="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+      </div>
+    </header>
+
     <main>
-      <h1>LovelyAlert</h1>
-      <p class="sub">Phase 1 dev playground — the new modern API (<code>la.*</code>)</p>
-      <div class="grid">
-        <button id="btn-success">success()</button>
-        <button id="btn-error">error()</button>
-        <button id="btn-warning">warning()</button>
-        <button id="btn-info">info()</button>
-        <button id="btn-question">question()</button>
-        <button id="btn-confirm">confirm() · danger</button>
-        <button id="btn-prompt">prompt() · validate</button>
-        <button id="btn-builder">build()…</button>
-        <button id="btn-draggable">draggable</button>
-        <button id="btn-fullscreen">grow: fullscreen</button>
-      </div>
-      <div class="bar">
-        <span>theme:</span>
-        <button id="btn-theme"><span id="theme-label">auto</span></button>
-      </div>
+      <section class="hero">
+        <h1>Dialogs that grow out of<br />the thing you touched.</h1>
+        <p>
+          Native <code>&lt;dialog&gt;</code>, spring motion, bottom sheets on phones. Press any
+          card: the dialog opens from it and returns to it.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="cta" data-demo="danger">Try a destructive confirm</button>
+          <button type="button" class="ghost" data-demo="async">Async action</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Basics</h2>
+        <div class="grid">
+          <button type="button" class="tile" data-demo="alert">
+            <code>alert()</code><span>One message, one acknowledgement.</span>
+          </button>
+          <button type="button" class="tile" data-demo="confirm">
+            <code>confirm()</code><span>Resolves to true or false.</span>
+          </button>
+          <button type="button" class="tile" data-demo="danger">
+            <code>tone: 'danger'</code><span>Focus starts on the safe choice.</span>
+          </button>
+          <button type="button" class="tile" data-demo="async">
+            <code>onConfirm</code><span>Button shows progress while it runs.</span>
+          </button>
+          <button type="button" class="tile" data-demo="failing">
+            <code>throw</code><span>Errors appear inside the dialog.</span>
+          </button>
+          <button type="button" class="tile" data-demo="rich">
+            <code>html()</code><span>Rich content and a close button.</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tones</h2>
+        <div class="grid tones">
+          <button type="button" class="tile" data-demo="tone" data-tone="success">
+            <i style="--c: oklch(0.6 0.16 152)"></i><code>success</code>
+          </button>
+          <button type="button" class="tile" data-demo="tone" data-tone="danger">
+            <i style="--c: oklch(0.55 0.21 26)"></i><code>danger</code>
+          </button>
+          <button type="button" class="tile" data-demo="tone" data-tone="warning">
+            <i style="--c: oklch(0.7 0.16 68)"></i><code>warning</code>
+          </button>
+          <button type="button" class="tile" data-demo="tone" data-tone="info">
+            <i style="--c: oklch(0.58 0.17 252)"></i><code>info</code>
+          </button>
+          <button type="button" class="tile" data-demo="tone" data-tone="question">
+            <i style="--c: oklch(0.56 0.2 295)"></i><code>question</code>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Behaviour</h2>
+        <div class="grid">
+          <button type="button" class="tile" data-demo="stack">
+            <code>stacking: 'stack'</code><span>The lower dialog steps back.</span>
+          </button>
+          <button type="button" class="tile" data-demo="queue">
+            <code>stacking: 'queue'</code><span>Three dialogs, one at a time.</span>
+          </button>
+          <button type="button" class="tile" data-demo="sheet">
+            <code>presentation: 'sheet'</code><span>Slides up from the bottom edge.</span>
+          </button>
+          <button type="button" class="tile" data-demo="timer">
+            <code>timer: 3000</code><span>Counts down, then dismisses itself.</span>
+          </button>
+          <button type="button" class="tile" data-demo="locked">
+            <code>dismissible: false</code><span>Escape and backdrop are ignored.</span>
+          </button>
+          <button type="button" class="tile" data-demo="update">
+            <code>handle.update()</code><span>Uploading turns into done, in place.</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Forms</h2>
+        <div class="grid">
+          <button type="button" class="tile" data-demo="prompt">
+            <code>prompt()</code><span>One value, or null if dismissed.</span>
+          </button>
+          <button type="button" class="tile" data-demo="form">
+            <code>form()</code><span>Typed values, native + async checks.</span>
+          </button>
+          <button type="button" class="tile" data-demo="steps">
+            <code>steps()</code><span>Next and Back morph one dialog.</span>
+          </button>
+          <button type="button" class="tile" data-demo="otp">
+            <code>otp()</code><span>Paste, SMS autofill, auto-submit.</span>
+          </button>
+          <button type="button" class="tile" data-demo="feedback">
+            <code>rating() + tags()</code><span>Rich inputs from lovely-alert/inputs.</span>
+          </button>
+          <button type="button" class="tile" data-demo="sheetForm">
+            <code>sheet + form</code><span>Drag the handle down to dismiss.</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Toasts</h2>
+        <div class="grid">
+          <button type="button" class="tile" data-demo="toastPill">
+            <code>toast('Saved')</code><span>A title on its own is a pill.</span>
+          </button>
+          <button type="button" class="tile" data-demo="toastCard">
+            <code>description + action</code><span>More content makes it a card.</span>
+          </button>
+          <button type="button" class="tile" data-demo="toastPromise">
+            <code>toast.promise()</code><span>Loading morphs into the result.</span>
+          </button>
+          <button type="button" class="tile" data-demo="toastError">
+            <code>toast.error()</code><span>Announced to screen readers at once.</span>
+          </button>
+          <button type="button" class="tile" data-demo="toastBurst">
+            <code>max: 3</code><span>Five at once: three show, two queue.</span>
+          </button>
+          <button type="button" class="tile" data-demo="toastModal">
+            <code>toast over a dialog</code><span>Still clickable above a modal.</span>
+          </button>
+        </div>
+        <div class="seg positions">
+          <button type="button" data-position="top-start" aria-pressed="false">Top start</button>
+          <button type="button" data-position="top-center" aria-pressed="false">Top center</button>
+          <button type="button" data-position="top-end" aria-pressed="false">Top end</button>
+          <button type="button" data-position="bottom-start" aria-pressed="false">Bottom start</button>
+          <button type="button" data-position="bottom-center" aria-pressed="false">Bottom center</button>
+          <button type="button" data-position="bottom-end" aria-pressed="true">Bottom end</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Last result</h2>
+        <output id="log">Results appear here.</output>
+      </section>
     </main>
+
+    <button type="button" class="corner" data-demo="confirm">Open from here</button>
     <script type="module" src="/dev/main.ts"></script>
   </body>
 </html>

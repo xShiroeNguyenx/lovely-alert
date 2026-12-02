@@ -1,5 +1,21 @@
 # lovely-alert-mcp
 
+## 1.0.0-beta.0
+
+### Major Changes
+
+- Rewritten for lovely-alert 1.0 on the v2 MCP SDK.
+  - **Tools:**
+    - `list_examples`, `get_example` and `search_examples`.
+    - `get_api_reference`.
+    - `validate_options`, which is deep and suggests names.
+    - `generate_code`: vanilla, React, Vue or Svelte.
+    - `customize_theme`.
+    - `migrate_from_0x`.
+    - `preview_alert`: a live preview for hosts with MCP Apps.
+  - Structured output, resources and prompts.
+  - **HTTP mode:** binds 127.0.0.1 by default, checks Origin and Host, caps the request size and returns JSON-RPC errors for malformed input.
+
 ## 0.1.1
 
 ### Patch Changes

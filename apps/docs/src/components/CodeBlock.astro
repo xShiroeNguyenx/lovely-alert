@@ -1,0 +1,31 @@
+---
+// Build-time syntax highlighting (Shiki, both themes as CSS variables) with a copy button.
+import { Code } from 'astro:components'
+
+interface Props {
+  code: string
+  lang?: 'ts' | 'js' | 'tsx' | 'html' | 'css' | 'sh' | 'json'
+  /** Accessible name of the code region. */
+  label?: string
+  copy?: boolean
+}
+
+const { code, lang = 'ts', label, copy = true } = Astro.props
+---
+
+<div class="code-block">
+  {
+    copy && (
+      <button type="button" class="btn btn-ghost btn-small copy" data-copy="">
+        <span data-label>Copy</span>
+        {label && <span class="visually-hidden">{label}</span>}
+      </button>
+    )
+  }
+  <Code
+    code={code.trimEnd()}
+    lang={lang}
+    themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+    defaultColor={false}
+  />
+</div>

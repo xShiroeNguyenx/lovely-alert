@@ -1,65 +1,108 @@
 # lovely-alert
 
-> A beautiful, modern, accessible, themeable alert / modal / toast library with a fresh, ergonomic API.
-
-[![npm](https://img.shields.io/npm/v/lovely-alert?color=%232563eb)](https://www.npmjs.com/package/lovely-alert)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
-
-🎮 **[Live demo & playground →](https://xshiroenguyenx.github.io/lovely-alert/)**
-
-Vanilla TypeScript, **zero runtime dependencies**. Styles auto-inject on first use, so
-CDN/UMD consumers and AI-generated snippets render correctly with no extra CSS import.
-
-## Install
+Dialogs, toasts, forms and bottom sheets built on the platform: native `<dialog>`, the top
+layer, popovers and CSS springs. A dialog grows out of the button you pressed and returns
+to it. On a phone it becomes a sheet you can drag down. It works in any framework or none.
 
 ```bash
-npm install lovely-alert
+npm install lovely-alert@next
 ```
-
-```html
-<!-- or via CDN (UMD) -->
-<script src="https://unpkg.com/lovely-alert"></script>
-```
-
-## Usage
 
 ```ts
-import { la } from 'lovely-alert'
+import { confirm, toast } from 'lovely-alert'
 
-await la.success('Saved!', 'Your changes have been stored.')
-
-const ok = await la.confirm('Delete this item?', { confirmText: 'Delete', danger: true })
-
-const email = await la.prompt('Your email?', {
-  input: 'email',
-  validate: (v) => (v.includes('@') ? null : 'Enter a valid email'),
+button.addEventListener('click', async (event) => {
+  const ok = await confirm({
+    title: 'Delete project?',
+    description: 'All 14 files will be removed. This cannot be undone.',
+    tone: 'danger',
+    confirm: 'Delete',
+    from: event, // the dialog grows out of the button
+  })
+  if (ok) toast.success('Project deleted')
 })
-
-la.toast.success('Copied to clipboard')
-
-const result = await la.open({ title: 'Terms', html: 'Read our <a href="#">terms</a>.' })
-// result = { confirmed, denied, dismissed, value, dismissReason }
 ```
 
-## Features
+Styles are injected on first use as a constructable stylesheet, so you need no `<style>` tag and
+no CSP exception. To link them yourself, import `lovely-alert/styles.css` and call
+`configure({ injectStyles: false })`.
 
-- **Themes**: `light` / `dark` / `auto` (+ `minimal`, `borderless`) via CSS design tokens; runtime `la.theme.set()` and a token-based theme builder (`la.theme.define` / `la.theme.export`).
-- **Accessibility**: `dialog`/`alertdialog` roles, focus trap, `returnFocus`, keyboard ESC/Enter/Tab, scroll lock, screen-reader live announce, RTL.
-- **18 input types** with sync/async validation, `preConfirm`/`preDeny` loaders, OTP / rating / tags.
-- **Toasts** that stack per position, with timers, `timerProgressBar` and progress steps.
-- **Builder** (`la.build()`), **mixin** presets (`la.mixin()`), and lifecycle hooks (`willOpen` → `didOpen` … `didDestroy`).
-- **i18n** (`la.locale`, ships `en` + `vi`) and effects (confetti, sounds) that respect `prefers-reduced-motion`.
+## What's inside
 
-## API surface
+| | |
+|---|---|
+| `alert()`, `confirm()`, `dialog()` | Native modal dialogs. Results are `{ status: 'confirmed' \| 'denied' \| 'dismissed', value, reason }`. `onConfirm` can be async, and its errors show inside the dialog. Dialogs can stack, replace each other or queue. |
+| `toast()` | Pills that turn into cards when they have more to say. Includes `toast.promise()`, updates by `id`, a stack that spreads out on hover, swipe to dismiss and `max` with a queue. |
+| `prompt()`, `form()`, `steps()` | Typed values inferred from your fields. Validation layers the browser's own checks, async per-field `validate`, any [Standard Schema](https://standardschema.dev) (Zod, Valibot, ArkType) and form-level `validate`. |
+| `lovely-alert/inputs` | `otp()`, `rating()`, `tags()` |
+| `lovely-alert/effects` | `confetti()` (drawn above open dialogs) and `chime(tone)` |
+| `lovely-alert/elements` | `<lovely-dialog>`, opened with `<button commandfor="…" command="--open">` with no JavaScript |
+| `defineTheme()`, `themeCss()` | Theme tokens, including `{ light, dark }` pairs, and the `solid`, `glass` and `minimal` skins |
+| `createLovely()`, `configure()` | Isolated instances and app-wide defaults (theme, skin, locale, toast position…) |
 
-- Convenience: `la.success / error / warning / info / question`, `la.confirm`, `la.prompt`
-- Toasts: `la.toast.show / success / error / warning / info / question`
-- Low-level: `la.open(options)` → `Promise<Result>`; `la.chain(steps)`
-- Control: `la.update`, `la.close`, `la.current`, `la.isVisible`
-- Theme/locale: `la.theme.{set,get,define,export}`, `la.locale.{set,get,define}`
+### Content is safe by default
 
-See the [docs & live playground](../../apps/docs) for the full option reference.
+Strings are always inserted as text. For anything richer, pass one of:
+- a DOM `Node`
+- a render function `(slot) => …`, which may return a cleanup
+- `html('<b>…</b>')`, sanitized by the browser
+- `trusted(markup)`, inserted as-is, for markup you fully control
+
+### Forms
+
+```ts
+import { form } from 'lovely-alert'
+
+const invite = await form({
+  title: 'Invite a teammate',
+  fields: {
+    email: { type: 'email', label: 'Email', required: true },
+    role: { type: 'radio', label: 'Role', options: ['Viewer', 'Editor'], value: 'Viewer' },
+    notify: { type: 'switch', label: 'Send a welcome message' },
+  },
+})
+// invite: { email: string; role: string; notify: boolean } | null
+```
+
+### CDN
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/lovely-alert@next/dist/lovely-alert.iife.js"></script>
+<script>
+  LovelyAlert.toast.success('Hello')
+</script>
+```
+
+The IIFE build includes the inputs, effects and `<lovely-dialog>`.
+
+## Frameworks
+
+[`@lovely-alert/react`](https://www.npmjs.com/package/@lovely-alert/react),
+[`@lovely-alert/vue`](https://www.npmjs.com/package/@lovely-alert/vue) and
+[`@lovely-alert/svelte`](https://www.npmjs.com/package/@lovely-alert/svelte) re-export everything
+here and add components and hooks that accept framework content.
+
+## Browser support
+
+Chrome and Edge 123+, Firefox 129+, Safari 17.5+. The code runs safely on the server: nothing
+touches the DOM at import time, and opening a dialog without a DOM resolves as
+`{ status: 'dismissed', reason: 'unavailable' }`.
+
+## Size
+
+Measured with `pnpm --filter lovely-alert size`, minified and gzipped, CSS included, for what
+an app actually imports:
+- `confirm()` alone: about 9 kB
+- `toast()` alone: about 8 kB
+- the forms: about 12.7 kB
+- the whole main entry: about 18 kB
+
+## Coming from 0.x
+
+1.0 is a rewrite with a new API. See
+[MIGRATION.md](https://github.com/xShiroeNguyenx/lovely-alert/blob/main/MIGRATION.md). The MCP
+server's `migrate_from_0x` tool can convert snippets for you.
 
 ## License
 
-[MIT](../../LICENSE) © Nguyễn Sơn Khánh
+MIT

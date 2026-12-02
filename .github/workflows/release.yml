@@ -1,13 +1,13 @@
 name: Release
 
-# Tag-driven publish: push a version tag and this publishes to npm.
-#   1. bump versions on main (e.g. `pnpm version`) and push
-#   2. git tag v0.1.0 && git push origin v0.1.0
+# Tag-driven publish. Order matters:
+#   1. bump every package.json version (pnpm run version-packages), commit, push main
+#   2. only then: git tag vX.Y.Z && git push origin vX.Y.Z
+# A tag pushed before the version commit would build the old code with the old version.
 on:
   push:
     tags:
       - "v*.*.*"
-  workflow_dispatch: # allow a manual run from the Actions tab
 
 permissions:
   contents: read
@@ -24,16 +24,60 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: pnpm
           registry-url: https://registry.npmjs.org
+
+      # A tag that does not match the package versions would publish nothing (every version
+      # "already exists") or the wrong thing, without failing. Stop loudly instead.
+      - name: Tag matches every published package version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          status=0
+          for manifest in packages/*/package.json shared/*/package.json; do
+            if [ "$(node -p "require('./$manifest').private === true")" = "true" ]; then continue; fi
+            version="$(node -p "require('./$manifest').version")"
+            if [ "$version" != "$tag" ]; then
+              echo "::error file=$manifest::version $version does not match tag v$tag"
+              status=1
+            fi
+          done
+          exit $status
+
+      # Pre-releases (1.0.0-beta.0, …) go to the "next" dist-tag so `npm i lovely-alert`
+      # keeps installing the last stable version.
+      - name: Choose the npm dist-tag
+        id: dist
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) echo "tag=next" >> "$GITHUB_OUTPUT" ;;
+            *) echo "tag=latest" >> "$GITHUB_OUTPUT" ;;
+          esac
 
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      # pnpm publish rewrites `workspace:*` → real ranges, skips private packages
-      # (docs) and any version already on the registry.
-      - name: Build + publish to npm
-        run: pnpm release
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Install browsers
+        run: pnpm --filter lovely-alert exec playwright install --with-deps chromium firefox webkit
+
+      - name: Test
+        run: pnpm test
+
+      - name: Dist check (size budgets + import smoke)
+        run: pnpm check:dist
+
+      # pnpm rewrites `workspace:*` to real versions, skips private packages (docs) and
+      # versions that already exist on the registry.
+      - name: Publish to npm (${{ steps.dist.outputs.tag }})
+        run: pnpm -r publish --access public --no-git-checks --tag ${{ steps.dist.outputs.tag }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

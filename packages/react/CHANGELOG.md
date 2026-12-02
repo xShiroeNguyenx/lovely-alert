@@ -1,5 +1,15 @@
 # @lovely-alert/react
 
+## 1.0.0-beta.0
+
+### Major Changes
+
+- Rewritten for lovely-alert 1.0.
+  - A controlled `<Dialog>` whose content keeps React context and state.
+  - Hooks `useConfirm`, `useAlert`, `usePrompt`, `useDialog`, `useToast` and `useLovely` that accept React nodes. Unmounting dismisses only the dialogs that component opened.
+  - Optional `<LovelyProvider>` and `<Toaster>`.
+  - The whole core API is re-exported. Ships as a client module ("use client").
+
 ## 0.1.1
 
 ### Patch Changes

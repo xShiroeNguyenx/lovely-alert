@@ -2,7 +2,16 @@
   "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
   "changelog": "@changesets/cli/changelog",
   "commit": false,
-  "fixed": [],
+  "fixed": [
+    [
+      "lovely-alert",
+      "@lovely-alert/react",
+      "@lovely-alert/vue",
+      "@lovely-alert/svelte",
+      "@lovely-alert/catalog",
+      "lovely-alert-mcp"
+    ]
+  ],
   "linked": [],
   "access": "public",
   "baseBranch": "main",

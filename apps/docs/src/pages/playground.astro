@@ -1,41 +1,197 @@
 ---
-import Playground from '../components/Playground'
+// Presets are the catalog snippets. They are TypeScript, so they are turned into JavaScript here,
+// at build time, with the TypeScript compiler (types removed, nothing else changed).
+import ts from 'typescript'
+import Playground, { type Preset } from '../components/islands/Playground'
 import Base from '../layouts/Base.astro'
+import { entries } from '../lib/catalog'
+
+const toJs = (code: string) =>
+  ts
+    .transpileModule(code, {
+      compilerOptions: {
+        target: ts.ScriptTarget.ESNext,
+        module: ts.ModuleKind.ESNext,
+        verbatimModuleSyntax: false,
+      },
+      reportDiagnostics: false,
+    })
+    .outputText.replace(/^export \{\};\s*$/m, '')
+    .trimEnd()
+
+const presets: Preset[] = entries.map((entry) => ({
+  id: entry.id,
+  title: `${entry.title} (${entry.category})`,
+  code: `${toJs(entry.code)}\n`,
+}))
+
+const initial = `// Everything from lovely-alert is in scope. Edit and press Run (Ctrl+Enter).
+const ok = await confirm({
+  title: 'Run this experiment?',
+  description: 'The result shows up in the output panel.',
+  confirm: 'Run it',
+})
+console.log('confirmed:', ok)
+
+if (ok) {
+  const files = await toast.promise(new Promise((resolve) => setTimeout(() => resolve(3), 1200)), {
+    loading: 'Uploading…',
+    success: (count) => \`\${count} files uploaded\`,
+    error: 'Upload failed',
+  })
+  console.log({ files })
+}
+
+// Errors are reported too, even the ones that happen later:
+// setTimeout(() => { throw new Error('Something broke') }, 500)
+`
 ---
 
-<Base title="Playground · LovelyAlert">
-  <h1>Playground</h1>
-  <p class="intro">
-    Write code with the <code>la</code> API and run it live. Styles auto-inject — no setup needed.
-  </p>
-  <Playground client:load />
+<Base
+  title="Playground"
+  description="Write LovelyAlert code in the browser, run it with the whole API, and share it as a link."
+  quiet
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Playground</p>
+      <h1>Try it live</h1>
+      <p>
+        Edit the code and run it with the whole API. Load any catalog example as a starting point,
+        and share what you made as a link.
+      </p>
+    </header>
+    <Playground client:load presets={presets} initial={initial} />
+  </div>
 </Base>
 
-<style>
-  .intro { color: var(--muted); margin-bottom: 1.25rem; }
-  :global(.pg) { display: flex; flex-direction: column; gap: 0.75rem; }
-  :global(.pg-editor) {
-    width: 100%;
-    min-height: 320px;
-    padding: 1rem;
+<style is:global>
+  .playground {
+    display: grid;
+    gap: 0.75rem;
+    padding-block-end: 5rem;
+  }
+  .pg-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.6rem;
+  }
+  .pg-select {
+    display: grid;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .pg-select select {
+    min-block-size: 2.75rem;
+    max-width: min(22rem, 100%);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-strong);
     border-radius: 12px;
-    border: 1px solid var(--border);
-    background: var(--code-bg);
-    color: var(--code-fg);
-    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 0.9rem;
-    line-height: 1.6;
-    resize: vertical;
-  }
-  :global(.pg-actions) { display: flex; gap: 0.6rem; }
-  :global(.pg-actions button) {
-    border: 1px solid var(--border);
-    background: var(--card);
+    background: var(--bg-raised);
     color: var(--fg);
-    font-weight: 700;
-    padding: 0.6rem 1.1rem;
-    border-radius: 10px;
-    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
   }
-  :global(.pg-run) { background: var(--primary) !important; color: #fff !important; border: none !important; }
+  .pg-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .pg-panes {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 30rem;
+  }
+  .pg-editor {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg-raised);
+    overflow: hidden;
+  }
+  .pg-editor .cm-editor {
+    height: 100%;
+    min-height: 30rem;
+    font-size: 0.875rem;
+  }
+  .pg-editor .cm-editor.cm-focused {
+    outline: 2px solid var(--fg);
+    outline-offset: -2px;
+  }
+  .pg-editor .cm-scroller {
+    font-family: var(--font-mono);
+    line-height: 1.6;
+  }
+  .pg-output {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .pg-output-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.75rem 0 1rem;
+  }
+  .pg-output h2 {
+    margin: 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pg-status {
+    margin: 0.25rem 1rem 0.5rem;
+    font-size: 0.875rem;
+  }
+  .pg-lines {
+    flex: 1;
+    max-height: 32rem;
+    padding: 0 0.75rem 0.75rem;
+    overflow: auto;
+  }
+  .pg-empty {
+    margin: 0.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .pg-line {
+    margin: 0 0 0.35rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 10px;
+    background: var(--inline-code);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .pg-line.error {
+    background: color-mix(in oklch, var(--err) 14%, transparent);
+    color: var(--err);
+  }
+  .pg-line.warn {
+    background: color-mix(in oklch, oklch(0.75 0.15 75) 18%, transparent);
+  }
+  .pg-line.result {
+    color: var(--ok);
+  }
+  @media (max-width: 55.99rem) {
+    .pg-panes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pg-editor .cm-editor {
+      min-height: 22rem;
+    }
+    .pg-select {
+      margin-inline-start: 0;
+      flex-basis: 100%;
+    }
+  }
 </style>

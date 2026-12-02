@@ -1,0 +1,74 @@
+/* Layer order: later layers win. Unlayered page CSS beats all of them, so overriding is easy. */
+@layer lovely-alert.tokens, lovely-alert.base, lovely-alert.parts, lovely-alert.skins;
+
+@layer lovely-alert.tokens {
+  :where(.la-dialog, .la-toaster) {
+    color-scheme: light dark;
+
+    --la-font: inherit;
+    --la-surface: light-dark(oklch(1 0 0), oklch(0.215 0.006 265));
+    --la-on-surface: light-dark(oklch(0.21 0.012 265), oklch(0.96 0.004 265));
+    --la-muted: light-dark(oklch(0.48 0.016 265), oklch(0.74 0.012 265));
+    --la-border: color-mix(in oklch, var(--la-on-surface) 12%, transparent);
+    --la-backdrop: oklch(0.16 0.012 265 / 0.5);
+
+    /* The default action colour is ink, not a brand hue: it sits well in any product. */
+    --la-accent: light-dark(oklch(0.24 0.012 265), oklch(0.96 0.004 265));
+    --la-on-accent: light-dark(oklch(0.99 0 0), oklch(0.2 0.01 265));
+
+    --la-success: oklch(0.6 0.16 152);
+    --la-danger: oklch(0.55 0.21 26);
+    --la-warning: oklch(0.7 0.16 68);
+    --la-info: oklch(0.58 0.17 252);
+    --la-question: oklch(0.56 0.2 295);
+    --la-on-tone: oklch(0.99 0 0);
+    /* Focus rings, selected choices, progress: a calm blue that reads on both themes. */
+    --la-focus: light-dark(oklch(0.58 0.17 255), oklch(0.7 0.14 255));
+
+    --la-radius: 24px;
+    --la-radius-control: 13px;
+    --la-width: 27rem;
+    --la-shadow:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.09)),
+      0 0 0 1px var(--la-border),
+      0 1px 2px oklch(0 0 0 / 0.05),
+      0 12px 24px -8px oklch(0 0 0 / 0.16),
+      0 36px 72px -16px oklch(0 0 0 / 0.32);
+
+    --la-tone: var(--la-accent);
+    /* How strongly the tone tints the surface and its ambient glow. Neutral dialogs stay plain. */
+    --la-wash: 0%;
+    --la-glow: 0%;
+  }
+
+  :where(.la-dialog:not([data-la-tone="neutral"])) {
+    --la-wash: 20%;
+    --la-glow: 50%;
+  }
+
+  :where(.la-dialog, .la-toaster)[data-la-theme="light"] {
+    color-scheme: light;
+  }
+  :where(.la-dialog, .la-toaster)[data-la-theme="dark"] {
+    color-scheme: dark;
+  }
+  :where(.la-dialog, .la-toaster)[data-la-theme="inherit"] {
+    color-scheme: inherit;
+  }
+
+  :where([data-la-tone="success"]) {
+    --la-tone: var(--la-success);
+  }
+  :where([data-la-tone="danger"]) {
+    --la-tone: var(--la-danger);
+  }
+  :where([data-la-tone="warning"]) {
+    --la-tone: var(--la-warning);
+  }
+  :where([data-la-tone="info"]) {
+    --la-tone: var(--la-info);
+  }
+  :where([data-la-tone="question"]) {
+    --la-tone: var(--la-question);
+  }
+}

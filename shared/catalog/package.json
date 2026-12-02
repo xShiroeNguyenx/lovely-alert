@@ -1,41 +1,53 @@
 {
   "name": "@lovely-alert/catalog",
-  "version": "0.1.1",
-  "description": "Single source of truth: every LovelyAlert example + metadata, shared by docs, MCP and tests.",
+  "version": "1.0.0-beta.0",
+  "description": "Typed examples and option reference for LovelyAlert: the single source for the docs and the MCP server.",
   "type": "module",
   "license": "MIT",
   "author": "Nguyễn Sơn Khánh <nguyenson.khanh4e@gmail.com>",
   "homepage": "https://xshiroenguyenx.github.io/lovely-alert/",
+  "bugs": "https://github.com/xShiroeNguyenx/lovely-alert/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xShiroeNguyenx/lovely-alert.git",
     "directory": "shared/catalog"
   },
-  "bugs": "https://github.com/xShiroeNguyenx/lovely-alert/issues",
-  "keywords": [
-    "lovely-alert",
-    "catalog",
-    "examples"
-  ],
   "sideEffects": false,
   "files": [
     "dist"
   ],
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+      "default": "./dist/index.js"
+    },
+    "./examples": {
+      "types": "./dist/examples/index.d.ts",
+      "default": "./dist/examples/index.js"
+    },
+    "./catalog.json": "./dist/catalog.json",
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-catalog.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "devDependencies": {
-    "typescript": "5.6.3",
-    "vitest": "^2.1.8"
+    "@types/node": "^24.0.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "lovely-alert": "workspace:*",
+    "playwright": "^1.65.2",
+    "typescript": "7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "lovely-alert": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "lovely-alert": {
+      "optional": true
+    }
   }
 }

@@ -1,21 +1,29 @@
-import { la } from 'lovely-alert'
-import type { App } from 'vue'
-
-/**
- * Vue plugin: `app.use(LovelyAlertPlugin)` exposes `$la` in templates and
- * provides `la` for injection.
- */
-export const LovelyAlertPlugin = {
-  install(app: App): void {
-    app.config.globalProperties.$la = la
-    app.provide('la', la)
-  },
-}
-
-/** Composable returning the `la` API. */
-export function useAlert(): typeof la {
-  return la
-}
-
-export { la } from 'lovely-alert'
-export type * from 'lovely-alert'
+export * from 'lovely-alert'
+export type { ContentKey, VueContent, WithVueContent } from './content'
+export { toContent } from './content'
+export { LaDialog } from './LaDialog'
+export type {
+  VueAlertOptions,
+  VueConfirmOptions,
+  VueDialogHandle,
+  VueDialogOptions,
+  VueLovely,
+  VuePromiseMessages,
+  VuePromptOptions,
+  VueToast,
+  VueToastHandle,
+  VueToastOptions,
+  VueToastUpdate,
+} from './lovely'
+export type { LovelyPluginOptions } from './plugin'
+export {
+  LOVELY_KEY,
+  LovelyAlert,
+  useAlert,
+  useConfirm,
+  useDialog,
+  useLovely,
+  usePrompt,
+  useToast,
+} from './plugin'
+export { Toaster } from './Toaster'

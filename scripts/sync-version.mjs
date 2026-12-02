@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Sync the hardcoded `VERSION` export with the core package.json version.
- * Wired into the `version` script so it runs right after `changeset version`,
- * keeping the value the bundle reports (and `la.VERSION`) correct at release time.
+ * Write the core package.json version into packages/core/src/version.ts, so the bundle's
+ * `VERSION` export is right after a bump. Runs as part of `pnpm run version-packages`.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -13,7 +12,7 @@ const pkgPath = join(root, 'packages', 'core', 'package.json')
 const versionFile = join(root, 'packages', 'core', 'src', 'version.ts')
 
 const { version } = JSON.parse(readFileSync(pkgPath, 'utf8'))
-const contents = `/** Library version. Auto-synced from package.json by scripts/sync-version.mjs (runs on \`pnpm version\`). */
+const contents = `// Kept in sync with package.json by scripts/sync-version.mjs.
 export const VERSION = '${version}'
 `
 

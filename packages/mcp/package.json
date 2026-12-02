@@ -1,45 +1,58 @@
 {
   "name": "lovely-alert-mcp",
-  "version": "0.1.1",
-  "description": "MCP server (stdio + HTTP) exposing LovelyAlert docs, examples and code generation so any AI assistant can reference the library.",
+  "version": "1.0.0-beta.0",
+  "description": "MCP server for LovelyAlert: examples, option reference, validation, code generation and live previews (MCP Apps).",
   "type": "module",
   "license": "MIT",
   "author": "Nguyễn Sơn Khánh <nguyenson.khanh4e@gmail.com>",
   "homepage": "https://xshiroenguyenx.github.io/lovely-alert/",
+  "bugs": "https://github.com/xShiroeNguyenx/lovely-alert/issues",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/xShiroeNguyenx/lovely-alert.git",
     "directory": "packages/mcp"
   },
-  "bugs": "https://github.com/xShiroeNguyenx/lovely-alert/issues",
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "alert",
     "lovely-alert",
-    "ai",
-    "code-generation"
+    "dialog",
+    "toast"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "files": [
+    "dist"
   ],
   "bin": {
     "lovely-alert-mcp": "./dist/cli.js"
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "files": [
-    "dist"
-  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-preview.ts",
     "typecheck": "tsc --noEmit",
-    "start": "node dist/cli.js"
+    "test": "vitest run"
   },
   "dependencies": {
     "@lovely-alert/catalog": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.12.0",
-    "zod": "^3.23.8"
+    "@modelcontextprotocol/core": "^2.4.0",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.4.0",
+    "lovely-alert": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20.16.0",
-    "typescript": "5.6.3"
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^24.0.0",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
   }
 }

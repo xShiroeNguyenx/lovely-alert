@@ -1,54 +1,208 @@
 ---
-import { categories, getExamplesByCategory } from '@lovely-alert/catalog'
-import RunExample from '../components/RunExample'
+// Every catalog example, grouped by category. Code is highlighted at build time; Run imports the
+// real example module and calls its run().
+import Example from '../components/Example.astro'
 import Base from '../layouts/Base.astro'
+import { entries, groups } from '../lib/catalog'
+
+const searchData = entries.map(({ id, title, description, category, tags }) => ({
+  id,
+  title,
+  description,
+  category,
+  tags,
+}))
 ---
 
-<Base title="Examples · LovelyAlert">
-  <h1>Examples</h1>
-  <p class="intro">
-    Every example below comes from the shared catalog — the same source the MCP server and tests
-    use, so docs never drift. Press <strong>Run</strong> to see it live.
-  </p>
+<Base
+  title="Examples"
+  description={`${entries.length} runnable LovelyAlert examples: dialogs, toasts, forms, inputs, theming and more.`}
+  quiet
+>
+  <div class="wrap">
+    <header class="page-head">
+      <p class="eyebrow">Catalog · {entries.length} examples</p>
+      <h1>Examples</h1>
+      <p>
+        Each one is a real, type-checked module from <code>@lovely-alert/catalog</code>, the same
+        examples the MCP server hands to AI assistants. Press Run to try it here; switch the tab to
+        see the import for your framework.
+      </p>
+    </header>
 
-  {
-    categories.map((category) => {
-      const items = getExamplesByCategory(category)
-      if (items.length === 0) return null
-      return (
-        <section class="group">
-          <h2 class="group-title">{category}</h2>
-          <div class="grid">
-            {items.map((example) => (
-              <article class="card">
-                <div class="card-head">
-                  <h3>{example.title}</h3>
-                  <RunExample code={example.code} client:visible />
-                </div>
-                <p class="desc">{example.description}</p>
-                <pre><code>{example.code}</code></pre>
-              </article>
+    <div class="toolbar">
+      <div class="search">
+        <label for="example-search">Search examples</label>
+        <input
+          id="example-search"
+          type="search"
+          placeholder="Try “promise”, “sheet” or “schema”"
+          autocomplete="off"
+          aria-describedby="example-count"
+        />
+      </div>
+      <p id="example-count" class="count" role="status">{entries.length} examples</p>
+    </div>
+
+    <nav class="jump" aria-label="Categories">
+      <ul>
+        {
+          groups.map((group) => (
+            <li data-jump={group.id}>
+              <a href={`#cat-${group.id}`}>
+                {group.title} <span>{group.examples.length}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="groups">
+      {
+        groups.map((group) => (
+          <section class="group" data-group={group.id} aria-labelledby={`cat-${group.id}`}>
+            <h2 id={`cat-${group.id}`}>{group.title}</h2>
+            <p class="group-desc">{group.description}</p>
+            {group.examples.map((example) => (
+              <Example id={example.id} />
             ))}
-          </div>
-        </section>
-      )
-    })
-  }
+          </section>
+        ))
+      }
+      <p class="empty" hidden>No example matches. Try fewer words.</p>
+    </div>
+  </div>
+  <script type="application/json" id="example-data" set:html={JSON.stringify(searchData)} />
 </Base>
 
+<script>
+  import { type ExampleMeta, searchExamples } from '@lovely-alert/catalog'
+
+  const data = JSON.parse(document.getElementById('example-data')?.textContent ?? '[]') as ExampleMeta[]
+  const input = document.querySelector<HTMLInputElement>('#example-search')
+  const count = document.querySelector<HTMLElement>('#example-count')
+  const empty = document.querySelector<HTMLElement>('.empty')
+
+  const apply = () => {
+    const query = input?.value.trim() ?? ''
+    const hits = query
+      ? new Set(searchExamples(data, query, data.length).map((hit) => hit.example.id))
+      : null
+    for (const card of document.querySelectorAll<HTMLElement>('[data-example-card]')) {
+      card.hidden = hits !== null && !hits.has(card.id)
+    }
+    for (const group of document.querySelectorAll<HTMLElement>('[data-group]')) {
+      const visible = group.querySelector('[data-example-card]:not([hidden])')
+      group.hidden = !visible
+      const jump = document.querySelector<HTMLElement>(`[data-jump="${group.dataset.group}"]`)
+      if (jump) jump.hidden = !visible
+    }
+    const shown = hits ? hits.size : data.length
+    if (count) count.textContent = query ? `${shown} of ${data.length} examples match` : `${data.length} examples`
+    if (empty) empty.hidden = shown > 0
+    const params = new URLSearchParams(location.search)
+    if (query) params.set('q', query)
+    else params.delete('q')
+    const search = params.toString()
+    history.replaceState(null, '', `${location.pathname}${search ? `?${search}` : ''}${location.hash}`)
+  }
+
+  const initial = new URLSearchParams(location.search).get('q')
+  if (input && initial) {
+    input.value = initial
+    apply()
+  }
+  input?.addEventListener('input', apply)
+</script>
+
 <style>
-  h1 { margin-bottom: 0.25rem; }
-  .intro { color: var(--muted); margin-bottom: 2rem; }
-  .group { margin-bottom: 2.5rem; }
-  .group-title { text-transform: capitalize; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
-  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .card-head h3 { margin: 0; font-size: 1.05rem; }
-  .desc { color: var(--muted); margin: 0.4rem 0 0.75rem; font-size: 0.95rem; }
-  .card pre { margin: 0; }
-  :global(.run-btn) {
-    border: none; background: var(--primary); color: #fff; font-weight: 700;
-    padding: 0.45rem 0.9rem; border-radius: 10px; cursor: pointer; white-space: nowrap;
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem 1.5rem;
+    margin-block-end: 1rem;
+  }
+  .search {
+    display: grid;
+    gap: 0.35rem;
+    flex: 1 1 18rem;
+    max-width: 32rem;
+  }
+  .search label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .search input {
+    min-block-size: 2.75rem;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg-raised);
+    color: var(--fg);
+    font: inherit;
+  }
+  .count {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .jump li[hidden] {
+    display: none;
+  }
+  .jump a {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--card);
+    color: var(--fg);
+    font-size: 0.85rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .jump a:hover {
+    border-color: var(--line-strong);
+  }
+  .jump span {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .groups {
+    padding-block-end: 5rem;
+  }
+  .group {
+    margin-block-end: 2.5rem;
+  }
+  .group[hidden],
+  .group :global([data-example-card][hidden]) {
+    display: none;
+  }
+  .group h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.025em;
+  }
+  .group-desc {
+    margin: 0.25rem 0 1rem;
+    color: var(--muted);
+  }
+  .empty {
+    padding: 2rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 16px;
+    color: var(--muted);
+    text-align: center;
   }
 </style>

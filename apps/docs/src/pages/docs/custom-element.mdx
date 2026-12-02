@@ -1,0 +1,38 @@
+---
+layout: ../../layouts/Guide.astro
+title: Custom element
+description: <lovely-dialog> for plain HTML, opened by a button with commandfor and no script of your own.
+---
+import CodeBlock from '../../components/CodeBlock.astro'
+import Example from '../../components/Example.astro'
+import Options from '../../components/Options.astro'
+
+# Custom element
+
+<p class="lead">
+Importing <code>lovely-alert/elements</code> registers <code>&lt;lovely-dialog&gt;</code>. Write
+the dialog in your HTML, put form controls inside, and open it with an invoker button. The
+CDN build registers it as well.
+</p>
+
+<CodeBlock
+  lang="html"
+  label="lovely-dialog markup"
+  code={`<button commandfor="delete" command="--open">Delete project</button>
+
+<lovely-dialog id="delete" heading="Delete project?" tone="danger" confirm="Delete" cancel="Cancel">
+  <p>All 14 files will be removed.</p>
+  <label><input type="checkbox" name="notify" /> Tell the team</label>
+</lovely-dialog>`}
+/>
+
+- `<button commandfor="…" command="--open">` opens it. Browsers without invoker commands get a
+  small fallback, so the same markup works everywhere.
+- `element.show()` opens it from code and resolves with the result.
+- A `close` event carries the result in `event.detail`. Named controls inside become the value.
+
+<Example id="element-lovely-dialog" />
+
+## Attributes
+
+<Options section="element" />

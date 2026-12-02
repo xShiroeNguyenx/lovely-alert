@@ -1,0 +1,119 @@
+---
+// One catalog example: title, description, Run, and its snippet per framework. The calls are the
+// same everywhere; only the main import changes (the wrappers re-export the core).
+import { entry } from '../lib/catalog'
+import { FRAMEWORK_LABELS, FRAMEWORKS, forFramework } from '../lib/code'
+import CodeBlock from './CodeBlock.astro'
+import InlineMarkdown from './InlineMarkdown.astro'
+import RunButton from './RunButton.astro'
+
+interface Props {
+  id: string
+  /** Hide the snippet (just the description and Run). */
+  compact?: boolean
+  headingLevel?: 'h2' | 'h3' | 'h4'
+}
+
+const { id, compact = false, headingLevel: Heading = 'h3' } = Astro.props
+const example = entry(id)
+const base = `ex-${example.id}`
+const usesMain = example.imports.includes('lovely-alert')
+---
+
+<section
+  class="example"
+  id={example.id}
+  data-example-card
+  data-category={example.category}
+  aria-labelledby={`${base}-title`}
+>
+  <div class="example-head">
+    <div>
+      <Heading id={`${base}-title`}>{example.title}</Heading>
+      <p><InlineMarkdown text={example.description} /></p>
+    </div>
+    <RunButton id={example.id} title={example.title} />
+  </div>
+  {
+    !compact && usesMain && (
+      <>
+        <div class="seg fw-tabs" role="tablist" aria-label={`Import for ${example.title}`}>
+          {FRAMEWORKS.map((framework, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`${base}-tab-${framework}`}
+              aria-controls={`${base}-panel-${framework}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              data-fw={framework}
+            >
+              {FRAMEWORK_LABELS[framework]}
+            </button>
+          ))}
+        </div>
+        {FRAMEWORKS.map((framework, index) => (
+          <div
+            class="fw-panel"
+            role="tabpanel"
+            id={`${base}-panel-${framework}`}
+            aria-labelledby={`${base}-tab-${framework}`}
+            data-fw={framework}
+            hidden={index !== 0}
+          >
+            <CodeBlock
+              code={forFramework(example.code, framework)}
+              label={`${example.title}, ${FRAMEWORK_LABELS[framework]}`}
+            />
+          </div>
+        ))}
+      </>
+    )
+  }
+  {!compact && !usesMain && <CodeBlock code={example.code} label={example.title} />}
+</section>
+
+<script>
+  // Framework tabs: one choice applies to every example on the page and is remembered.
+  const KEY = 'la-docs-framework'
+  const select = (framework: string, focusIn?: Element) => {
+    for (const tab of document.querySelectorAll<HTMLButtonElement>('.fw-tabs [role="tab"]')) {
+      const selected = tab.dataset.fw === framework
+      tab.setAttribute('aria-selected', String(selected))
+      tab.tabIndex = selected ? 0 : -1
+      if (selected && focusIn?.contains(tab)) tab.focus()
+    }
+    for (const panel of document.querySelectorAll<HTMLElement>('.fw-panel')) {
+      panel.hidden = panel.dataset.fw !== framework
+    }
+    try {
+      localStorage.setItem(KEY, framework)
+    } catch {}
+  }
+  document.addEventListener('click', (event) => {
+    const tab = (event.target as Element | null)?.closest<HTMLButtonElement>('.fw-tabs [role="tab"]')
+    if (tab?.dataset.fw) select(tab.dataset.fw)
+  })
+  document.addEventListener('keydown', (event) => {
+    const tab = (event.target as Element | null)?.closest<HTMLButtonElement>('.fw-tabs [role="tab"]')
+    if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    const list = tab.parentElement
+    const tabs = [...(list?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])]
+    const index = tabs.indexOf(tab)
+    const nextIndex =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? tabs.length - 1
+          : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length
+    const next = tabs[nextIndex]
+    if (next?.dataset.fw && list) {
+      event.preventDefault()
+      select(next.dataset.fw, list)
+    }
+  })
+  try {
+    const saved = localStorage.getItem(KEY)
+    if (saved && saved !== 'vanilla') select(saved)
+  } catch {}
+</script>

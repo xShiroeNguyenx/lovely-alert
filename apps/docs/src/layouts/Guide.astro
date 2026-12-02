@@ -1,0 +1,79 @@
+---
+// Layout for the guides. MDX pages use it through `layout:` in their frontmatter; Astro pages
+// (framework READMEs, migration) wrap their content in it directly.
+import { DOCS_NAV, neighbours } from '../lib/nav'
+import { url } from '../lib/url'
+import Base from './Base.astro'
+
+interface Props {
+  title?: string
+  description?: string
+  /** Set by Astro for MDX pages. */
+  frontmatter?: { title: string; description?: string }
+}
+
+const title = Astro.props.title ?? Astro.props.frontmatter?.title ?? 'Docs'
+const description = Astro.props.description ?? Astro.props.frontmatter?.description
+const here = Astro.url.pathname
+const isHere = (path: string) => {
+  const target = url(path)
+  return here === target || here === target.slice(0, -1)
+}
+const current = DOCS_NAV.flatMap((group) => group.links).find((link) => isHere(link.path))
+const { prev, next } = current ? neighbours(current.path) : {}
+---
+
+<Base title={title} description={description} quiet>
+  <div class="wrap docs">
+    <nav class="sidebar" aria-label="Guides">
+      <details open>
+        <summary>Guides <span aria-hidden="true">▾</span></summary>
+        <div>
+          {
+            DOCS_NAV.map((group) => (
+              <div>
+                <h2>{group.title}</h2>
+                <ul>
+                  {group.links.map((link) => (
+                    <li>
+                      <a href={url(link.path)} aria-current={isHere(link.path) ? 'page' : undefined}>
+                        {link.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+    </nav>
+    <article class="prose">
+      <slot />
+      <nav class="pager" aria-label="Previous and next guide">
+        {
+          prev && (
+            <a class="prev" href={url(prev.path)}>
+              <small>Previous</small>
+              {prev.title}
+            </a>
+          )
+        }
+        {
+          next && (
+            <a class="next" href={url(next.path)}>
+              <small>Next</small>
+              {next.title}
+            </a>
+          )
+        }
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<script>
+  // On narrow screens the guide list starts collapsed.
+  const details = document.querySelector<HTMLDetailsElement>('.sidebar details')
+  if (details && matchMedia('(max-width: 55.99rem)').matches) details.open = false
+</script>

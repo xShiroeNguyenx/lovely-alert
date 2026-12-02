@@ -1,5 +1,14 @@
 # @lovely-alert/catalog
 
+## 1.0.0-beta.0
+
+### Major Changes
+
+- Rewritten for lovely-alert 1.0.
+  - 39 examples as real TypeScript modules, type-checked against the library and run in a browser in CI. Their code snippets are extracted into `catalog.json`.
+  - An option reference whose completeness is checked at compile time.
+  - Deep option validation with did-you-mean suggestions, plus search and markdown helpers.
+
 ## 0.1.1
 
 ### Patch Changes

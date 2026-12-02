@@ -1,67 +1,307 @@
 ---
-import { examples } from '@lovely-alert/catalog'
-import RunExample from '../components/RunExample'
+import CodeBlock from '../components/CodeBlock.astro'
+import HeroDemo from '../components/islands/HeroDemo'
+import HomeDemos from '../components/islands/HomeDemos'
 import Base from '../layouts/Base.astro'
+import { url } from '../lib/url'
 
 const features = [
-  [
-    '🎨',
-    'Light / dark / auto',
-    'Design-token theming that follows the OS, plus a runtime theme builder.',
-  ],
-  ['♿', 'Accessible', 'WAI-ARIA roles, focus trap, scroll lock, screen-reader announce and RTL.'],
-  ['🧩', 'Fresh modern API', 'Convenience methods, a fluent builder and a low-level open().'],
-  ['🔤', '18 input types', 'Plus rich extras: OTP, rating, tags, color — with async validation.'],
-  ['🔔', 'Stacking toasts', 'Non-blocking toasts that stack, with timers and progress bars.'],
-  ['✨', 'Delight', 'Confetti, animated icons and optional sound cues.'],
+  {
+    title: 'Native <dialog>',
+    text: 'Real modal dialogs in the top layer. Focus, Escape and inert come from the browser.',
+    href: 'docs/dialogs/',
+    icon: 'M4 5h16v14H4z M4 9h16',
+  },
+  {
+    title: 'Spring motion',
+    text: 'Precomputed CSS springs, zero animation code at runtime. Dialogs grow from the button.',
+    href: 'docs/dialogs/#grow-from-the-button',
+    icon: 'M3 17c3 0 3-10 6-10s3 10 6 10 3-6 6-6',
+  },
+  {
+    title: 'Bottom sheets',
+    text: 'On narrow screens a dialog becomes a sheet you can drag down, with velocity on release.',
+    href: 'docs/dialogs/#sheets',
+    icon: 'M6 3h12v18H6z M6 13h12 M10 16h4',
+  },
+  {
+    title: 'Toasts',
+    text: 'Pills that grow into cards, promise toasts, updates by id, swipe and a queue.',
+    href: 'docs/toasts/',
+    icon: 'M5 15h14a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6z M8 4h8 M7 9h10',
+  },
+  {
+    title: 'Forms + Standard Schema',
+    text: 'prompt(), form() and steps() with typed values. Zod, Valibot or ArkType plug right in.',
+    href: 'docs/forms/',
+    icon: 'M4 6h16 M4 12h10 M4 18h7 M17 15l2 2 3-4',
+  },
+  {
+    title: 'Themes and skins',
+    text: 'Tokens with light and dark values, cascade layers, and solid, glass or minimal skins.',
+    href: 'theme-builder/',
+    icon: 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.6 0-1.3-1-1.4-1-2.6 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z',
+  },
+  {
+    title: 'Every framework',
+    text: 'React hooks and <Dialog>, Vue composables and <LaDialog>, Svelte 5 components.',
+    href: 'docs/frameworks/react/',
+    icon: 'M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16',
+  },
+  {
+    title: 'MCP server',
+    text: 'Your AI assistant gets the real examples, the option reference and a validator.',
+    href: 'docs/mcp/',
+    icon: 'M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5',
+  },
 ]
-const demo = examples.find((e) => e.id === 'effects-confetti')?.code ?? ''
+
+const usage = `import { confirm, toast } from 'lovely-alert'
+
+button.addEventListener('click', async (event) => {
+  const ok = await confirm({
+    title: 'Delete project?',
+    tone: 'danger',
+    confirm: 'Delete',
+    from: event, // grows out of the button
+  })
+  if (ok) toast.success('Project deleted')
+})`
 ---
 
-<Base title="LovelyAlert — modern alerts, toasts & modals">
-  <section class="hero">
-    <h1>Beautiful alerts, toasts &amp; modals</h1>
+<Base title="LovelyAlert">
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <p class="eyebrow">Dialogs · Toasts · Sheets · Forms</p>
+    <h1 id="hero-title">Dialogs that grow out of<br class="wide-only" /> the thing you touched.</h1>
     <p class="lead">
-      A beautiful, modern, accessible, themeable alert, toast &amp; modal library — with a fresh
-      API and an MCP server so any AI assistant can generate code for it.
+      Native <code>&lt;dialog&gt;</code>, spring motion and bottom sheets on phones. Tiny,
+      accessible and themeable, in any framework or none. Press a button: the dialog opens from
+      it, and returns to it.
     </p>
-    <div class="cta">
-      <RunExample code={demo} client:load />
-      <a class="btn" href="/playground">Open playground →</a>
-      <a class="btn ghost" href="/examples">Browse examples</a>
+    <HeroDemo client:load />
+    <div class="install">
+      <code><span aria-hidden="true">$ </span><span id="install-cmd">npm install lovely-alert@next</span></code>
+      <button type="button" class="btn btn-ghost btn-small" data-copy="install-cmd">
+        <span data-label>Copy</span><span class="visually-hidden"> install command</span>
+      </button>
+      <a class="btn btn-ghost btn-small" href={url('docs/')}>Read the docs →</a>
     </div>
-    <pre><code>npm install lovely-alert</code></pre>
   </section>
 
-  <section class="features">
-    {features.map(([icon, title, body]) => (
-      <article class="feature">
-        <div class="feature-icon">{icon}</div>
-        <h3>{title}</h3>
-        <p>{body}</p>
-      </article>
-    ))}
+  <section class="wrap block" aria-labelledby="try-title">
+    <h2 id="try-title" class="section-title">Press anything</h2>
+    <p class="section-lead">Every tile below is a live call. Watch where each dialog comes from.</p>
+    <HomeDemos client:visible />
+  </section>
+
+  <section class="wrap block" aria-labelledby="features-title">
+    <h2 id="features-title" class="section-title">Built on the platform</h2>
+    <p class="section-lead">
+      Let the browser do the work and keep the JavaScript for orchestration. About 9 kB for{" "}
+      <code>confirm()</code> alone, styles included.
+    </p>
+    <ul class="features">
+      {
+        features.map((feature) => (
+          <li class="feature card">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={feature.icon} />
+            </svg>
+            <h3>
+              <a href={url(feature.href)}>{feature.title}</a>
+            </h3>
+            <p>{feature.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap block start" aria-labelledby="start-title">
+    <div>
+      <h2 id="start-title" class="section-title">Start in a minute</h2>
+      <p class="section-lead">
+        Install it, import a function, await the answer. Styles arrive with the first dialog: no
+        CSS import, no CSP exception.
+      </p>
+      <CodeBlock lang="sh" label="npm install" code="npm install lovely-alert@next" />
+      <p class="alt">
+        React, Vue or Svelte? <a href={url('docs/frameworks/react/')}>@lovely-alert/react</a>,{' '}
+        <a href={url('docs/frameworks/vue/')}>vue</a> and{' '}
+        <a href={url('docs/frameworks/svelte/')}>svelte</a> re-export everything. No bundler?{' '}
+        <a href={url('docs/#from-a-cdn')}>Use the CDN build</a>.
+      </p>
+    </div>
+    <CodeBlock code={usage} label="Usage" />
+  </section>
+
+  <section class="wrap block cta-row" aria-label="More">
+    <a class="tile" href={url('examples/')}
+      ><code>Examples</code><span>Every catalog example, runnable in place.</span></a
+    >
+    <a class="tile" href={url('playground/')}
+      ><code>Playground</code><span>Edit code, run it, share a link.</span></a
+    >
+    <a class="tile" href={url('theme-builder/')}
+      ><code>Theme builder</code><span>Tune the tokens and export CSS.</span></a
+    >
+    <a class="tile" href={url('docs/migration/')}
+      ><code>Coming from 0.x?</code><span>Every old call mapped to 1.0.</span></a
+    >
   </section>
 </Base>
 
 <style>
-  .hero { text-align: center; padding: 2rem 0 3rem; }
-  .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 0.5rem; }
-  .lead { color: var(--muted); font-size: 1.15rem; max-width: 640px; margin: 0 auto 1.75rem; }
-  .cta { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
-  .btn {
-    display: inline-flex; align-items: center; padding: 0.7rem 1.2rem;
-    border-radius: 12px; font-weight: 700; background: var(--primary); color: #fff;
+  .hero {
+    padding-block: clamp(3rem, 8vw, 6rem) 2rem;
   }
-  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--border); }
-  .hero pre { display: inline-block; text-align: left; }
-  .features { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-  .feature { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem; }
-  .feature-icon { font-size: 1.8rem; }
-  .feature h3 { margin: 0.5rem 0 0.35rem; }
-  .feature p { margin: 0; color: var(--muted); }
-  :global(.run-btn) {
-    border: none; background: var(--primary); color: #fff; font-weight: 700;
-    padding: 0.7rem 1.2rem; border-radius: 12px; cursor: pointer;
+  .hero h1 {
+    max-width: 15em;
+    font-size: clamp(2.4rem, 7vw, 4.75rem);
+  }
+  .lead {
+    max-width: 38rem;
+    margin: 1.4rem 0 0;
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+  }
+  .hero :global(.hero-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .install {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  .install code {
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    font-size: 0.875rem;
+  }
+  .install code span[aria-hidden] {
+    color: var(--muted);
+  }
+  .block {
+    padding-block: 2.5rem;
+  }
+  .section-title {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+    font-weight: 740;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .section-lead {
+    max-width: 40rem;
+    margin: 0.6rem 0 1.5rem;
+    color: var(--muted);
+  }
+  .block :global(.demos) {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .block :global(.demos .grid) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+  .block :global(.demo-group .eyebrow) {
+    margin-bottom: 0.6rem;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .feature {
+    position: relative;
+    padding: 1.1rem 1.15rem 1.2rem;
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  .feature:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-soft);
+  }
+  .feature svg {
+    color: var(--link);
+  }
+  .feature h3 {
+    margin: 0.6rem 0 0.3rem;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+  }
+  .feature h3 a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  /* The whole card is the link's hit area. */
+  .feature h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .feature:has(a:focus-visible) {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+  .feature h3 a:focus-visible {
+    outline: none;
+  }
+  .feature p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .start {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .alt {
+    margin: 1rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .cta-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+    padding-block-end: 5rem;
+  }
+  .cta-row .tile {
+    text-decoration: none;
+  }
+  @media (max-width: 55.99rem) {
+    .start {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 40rem) {
+    .wide-only {
+      display: none;
+    }
   }
 </style>

@@ -1,0 +1,46 @@
+/* Built-in skins. Each only changes tokens and surface treatment, never the DOM. */
+@layer lovely-alert.skins {
+  /* Glass: translucent, blurred surfaces. Blur is costly, so it stays on the small things:
+     the toasts and the dialog surface, never the full-screen backdrop. */
+  :where(.la-dialog, .la-toaster)[data-la-skin="glass"] {
+    --la-surface: light-dark(oklch(1 0 0 / 0.72), oklch(0.24 0.008 265 / 0.66));
+    --la-toast-bg: light-dark(oklch(1 0 0 / 0.68), oklch(0.26 0.008 265 / 0.62));
+    --la-toast-fg: var(--la-on-surface);
+    --la-backdrop: oklch(0.16 0.012 265 / 0.28);
+    --la-border: light-dark(oklch(1 0 0 / 0.6), oklch(1 0 0 / 0.14));
+  }
+  .la-dialog[data-la-skin="glass"] > .la-surface,
+  .la-toaster[data-la-skin="glass"] .la-toast {
+    -webkit-backdrop-filter: blur(22px) saturate(1.6);
+    backdrop-filter: blur(22px) saturate(1.6);
+  }
+
+  /* Minimal: flat, quiet, square-ish. No tone wash, no glow, outlined icons. */
+  :where(.la-dialog, .la-toaster)[data-la-skin="minimal"] {
+    --la-radius: 12px;
+    --la-radius-control: 8px;
+    --la-wash: 0%;
+    --la-glow: 0%;
+    --la-shadow: 0 0 0 1px var(--la-border), 0 16px 40px -20px oklch(0 0 0 / 0.35);
+    --la-toast-bg: var(--la-surface);
+    --la-toast-fg: var(--la-on-surface);
+  }
+  .la-dialog[data-la-skin="minimal"] .la-icon {
+    background: transparent;
+    color: var(--la-tone);
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    animation: none;
+  }
+  .la-dialog[data-la-skin="minimal"] .la-icon::after {
+    content: none;
+  }
+  .la-dialog[data-la-skin="minimal"] .la-btn[data-la-variant] {
+    background-image: none;
+    box-shadow: none;
+  }
+  .la-toaster[data-la-skin="minimal"] .la-toast {
+    box-shadow:
+      0 0 0 1px var(--la-border),
+      0 8px 24px -12px oklch(0 0 0 / 0.3);
+  }
+}

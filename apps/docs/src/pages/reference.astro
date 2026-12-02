@@ -1,0 +1,160 @@
+---
+// The API reference, generated from the catalog's reference (the same data the MCP server
+// serves). Every option of the core is listed there, enforced by its typecheck.
+import { type SectionId, TOPIC_IDS, topics } from '@lovely-alert/catalog'
+import InlineMarkdown from '../components/InlineMarkdown.astro'
+import Options from '../components/Options.astro'
+import Base from '../layouts/Base.astro'
+import { catalogVersion } from '../lib/catalog'
+
+const list = TOPIC_IDS.map((id) => topics[id])
+---
+
+<Base
+  title="API reference"
+  description="Every LovelyAlert function and option, with its type, default and description."
+  quiet
+>
+  <div class="wrap reference">
+    <header class="page-head">
+      <p class="eyebrow">Reference · v{catalogVersion}</p>
+      <h1>API reference</h1>
+      <p>
+        Every function and option, with its type and default. Generated from{" "}
+        <code>@lovely-alert/catalog</code>, which is type-checked against the library, so it
+        cannot drift from the code.
+      </p>
+    </header>
+
+    <div class="ref-layout">
+      <nav class="ref-toc" aria-label="Topics">
+        <ul>
+          {
+            list.map((topic) => (
+              <li>
+                <a href={`#${topic.id}`}>{topic.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="ref-body">
+        {
+          list.map((topic) => (
+            <section class="topic" aria-labelledby={topic.id}>
+              <h2 id={topic.id}>{topic.title}</h2>
+              {topic.functions.length > 0 && (
+                <ul class="functions">
+                  {topic.functions.map((fn) => (
+                    <li class="card">
+                      <code class="signature">{fn.signature}</code>
+                      <p>
+                        <InlineMarkdown text={fn.description} />
+                      </p>
+                      <p class="from">
+                        from <code>{fn.from}</code>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {topic.sections.map((section) => (
+                <Options
+                  section={section.id as SectionId}
+                  idPrefix={topic.id}
+                />
+              ))}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .ref-layout {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 3rem;
+    padding-block-end: 5rem;
+  }
+  .ref-toc {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    align-self: start;
+  }
+  .ref-toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ref-toc a {
+    display: block;
+    padding: 0.3rem 0.65rem;
+    border-radius: 9px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  .ref-toc a:hover {
+    color: var(--fg);
+    background: var(--inline-code);
+  }
+  .topic {
+    margin-block-end: 3.5rem;
+  }
+  .topic h2 {
+    margin: 0 0 1rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+  }
+  .topic :global(.options h3) {
+    font-size: 1.05rem;
+  }
+  .functions {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .functions li {
+    padding: 0.85rem 1rem;
+  }
+  .signature {
+    display: block;
+    padding: 0;
+    background: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .functions p {
+    margin: 0.35rem 0 0;
+    font-size: 0.925rem;
+  }
+  .functions .from {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 55.99rem) {
+    .ref-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .ref-toc {
+      position: static;
+    }
+    .ref-toc ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+    .ref-toc a {
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+  }
+</style>

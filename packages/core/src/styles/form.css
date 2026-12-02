@@ -1,0 +1,210 @@
+@layer lovely-alert.parts {
+  .la-form-intro {
+    margin-block-end: 1rem;
+    color: var(--la-muted);
+  }
+  .la-fields {
+    display: grid;
+    gap: 1rem;
+  }
+  .la-field {
+    display: grid;
+    gap: 0.4rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .la-label {
+    padding: 0;
+    color: var(--la-on-surface);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: -0.003em;
+  }
+  /* A legend does not take part in grid gaps; give it the same rhythm. */
+  legend.la-label {
+    margin-block-end: 0.4rem;
+  }
+  .la-hint {
+    margin-block-start: -0.15rem;
+    color: var(--la-muted);
+    font-size: 0.8125rem;
+  }
+
+  .la-input,
+  .la-select {
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding: 0.55rem 0.875rem;
+    border: 1px solid var(--la-border);
+    border-radius: var(--la-radius-control);
+    background-color: color-mix(in oklch, var(--la-on-surface) 3%, var(--la-surface));
+    color: inherit;
+    font: inherit;
+    /* 16px stops iOS Safari from zooming into the field. */
+    font-size: max(16px, 0.9375rem);
+    transition:
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .la-input::placeholder {
+    color: color-mix(in oklch, var(--la-muted) 75%, transparent);
+  }
+  .la-input:hover {
+    border-color: color-mix(in oklch, var(--la-on-surface) 26%, transparent);
+  }
+  .la-input:focus {
+    outline: none;
+    border-color: var(--la-focus);
+    background-color: var(--la-surface);
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--la-focus) 20%, transparent);
+  }
+  textarea.la-input {
+    min-block-size: 5.5rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .la-select {
+    padding-inline-end: 2.5rem;
+    /* A chevron drawn with two gradients: no image request, follows currentColor. */
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.15rem) 52%,
+      calc(100% - 0.8rem) 52%;
+    background-size: 0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+  .la-field[data-la-invalid] :is(.la-input, .la-select) {
+    border-color: var(--la-danger);
+  }
+  .la-field[data-la-invalid] :is(.la-input, .la-select):focus {
+    box-shadow: 0 0 0 4px color-mix(in oklch, var(--la-danger) 20%, transparent);
+  }
+  .la-field-error {
+    color: var(--la-danger);
+    font-size: 0.8125rem;
+    animation: la-rise 220ms ease-out;
+  }
+  .la-field-error[hidden] {
+    display: none;
+  }
+
+  /* Radios as rows you can click anywhere on. */
+  .la-choices {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .la-choice {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--la-border);
+    border-radius: var(--la-radius-control);
+    cursor: pointer;
+    transition:
+      border-color 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .la-choice:hover {
+    border-color: color-mix(in oklch, var(--la-on-surface) 26%, transparent);
+  }
+  .la-choice:has(:checked) {
+    border-color: var(--la-focus);
+    background: color-mix(in oklch, var(--la-focus) 9%, transparent);
+  }
+  .la-choice input,
+  .la-checkbox {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    accent-color: var(--la-focus);
+  }
+
+  /* Checkbox and switch: control first, label beside it. */
+  .la-field[data-la-inline] {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.65rem;
+  }
+  .la-field[data-la-inline] > .la-label {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .la-field[data-la-inline] > :is(.la-hint, .la-field-error) {
+    grid-column: 2;
+  }
+
+  .la-switch {
+    appearance: none;
+    flex: none;
+    inline-size: 2.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    border-radius: 99px;
+    background-color: color-mix(in oklch, var(--la-on-surface) 20%, transparent);
+    /* The thumb is a gradient, so it works in every engine (inputs have no ::before in Firefox). */
+    background-image: radial-gradient(circle, oklch(1 0 0) 0 0.55rem, transparent 0.6rem);
+    background-size: 1.5rem 1.5rem;
+    background-position: 0 50%;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.15);
+    cursor: pointer;
+    transition:
+      background-position var(--la-spring-snappy-duration) var(--la-spring-snappy),
+      background-color 180ms ease-out;
+  }
+  .la-switch:checked {
+    background-color: var(--la-focus);
+    background-position: 100% 50%;
+  }
+  .la-switch:focus-visible,
+  .la-checkbox:focus-visible,
+  .la-choice input:focus-visible {
+    outline: 2px solid var(--la-focus);
+    outline-offset: 2px;
+  }
+
+  .la-range {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .la-range-input {
+    flex: 1;
+    margin: 0;
+    accent-color: var(--la-focus);
+  }
+  .la-range-value {
+    min-inline-size: 3ch;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: end;
+  }
+
+  /* steps(): a segmented bar plus "Step 2 of 3", in the eyebrow. */
+  .la-progress {
+    display: flex;
+    gap: 0.3rem;
+    margin-block-end: 0.5rem;
+  }
+  .la-progress > span {
+    flex: 1;
+    block-size: 0.25rem;
+    border-radius: 99px;
+    background: color-mix(in oklch, var(--la-on-surface) 12%, transparent);
+    transition: background-color 300ms ease-out;
+  }
+  .la-progress > span[data-la-done] {
+    background: var(--la-focus);
+  }
+}

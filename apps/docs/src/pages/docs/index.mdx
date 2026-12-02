@@ -1,0 +1,99 @@
+---
+layout: ../../layouts/Guide.astro
+title: Getting started
+description: Install LovelyAlert, open your first dialog and show a toast. npm, pnpm or a CDN script tag.
+---
+import CodeBlock from '../../components/CodeBlock.astro'
+import Example from '../../components/Example.astro'
+
+# Getting started
+
+<p class="lead">
+LovelyAlert is a small set of functions for dialogs, toasts, forms and bottom sheets. It builds on
+what the browser already does well: native <code>&lt;dialog&gt;</code>, the top layer, popovers and
+CSS springs. A dialog grows out of the button you pressed and returns to it when it closes.
+</p>
+
+## Install
+
+<CodeBlock lang="sh" label="npm install" code="npm install lovely-alert@next" />
+
+<CodeBlock lang="sh" label="pnpm install" code="pnpm add lovely-alert@next" />
+
+Using React, Vue or Svelte? Install the wrapper instead (`@lovely-alert/react`, `@lovely-alert/vue`
+or `@lovely-alert/svelte`). Each one re-exports everything from `lovely-alert`, so the calls on
+these pages work unchanged. See [React](/docs/frameworks/react/), [Vue](/docs/frameworks/vue/) and
+[Svelte](/docs/frameworks/svelte/).
+
+## Your first dialog
+
+Every function returns a promise. `confirm()` resolves `true` only when the confirm button was
+pressed; `toast()` returns right away. Press **Run** to try it here.
+
+<Example id="confirm-basic" headingLevel="h3" />
+
+Pass the click event as `from` (or let the library use the focused element) and the dialog grows
+out of that button, then shrinks back into it:
+
+<CodeBlock
+  label="Dialog from a button"
+  code={`import { confirm, toast } from 'lovely-alert'
+
+button.addEventListener('click', async (event) => {
+  const ok = await confirm({
+    title: 'Delete project?',
+    description: 'All 14 files will be removed. This cannot be undone.',
+    tone: 'danger',
+    confirm: 'Delete',
+    from: event, // the dialog grows out of the button
+  })
+  if (ok) toast.success('Project deleted')
+})`}
+/>
+
+## Styles
+
+There is nothing to import. The first overlay you open adds its styles as a constructable
+stylesheet: no `<style>` tag, so no CSP exception is needed. The styles live in cascade layers,
+so any CSS of your own wins without `!important`.
+
+To ship the stylesheet yourself (for example to preload it), import it and turn injection off:
+
+<CodeBlock
+  label="Link the stylesheet yourself"
+  code={`import 'lovely-alert/styles.css'
+import { configure } from 'lovely-alert'
+
+configure({ injectStyles: false })`}
+/>
+
+## From a CDN
+
+The IIFE build (`lovely-alert/iife`, the file `dist/lovely-alert.iife.js`) puts everything on
+`window.LovelyAlert`, including the rich inputs, the effects and `<lovely-dialog>`.
+
+<CodeBlock
+  lang="html"
+  label="CDN script tag"
+  code={`<script src="https://cdn.jsdelivr.net/npm/lovely-alert@next/dist/lovely-alert.iife.js"></script>
+<script>
+  document.querySelector('#save').addEventListener('click', async (event) => {
+    if (await LovelyAlert.confirm({ title: 'Save changes?', from: event })) {
+      LovelyAlert.toast.success('Saved')
+    }
+  })
+</script>`}
+/>
+
+## Server rendering
+
+Importing LovelyAlert never touches the DOM, so it is safe in SSR code. Opening a dialog where
+there is no DOM resolves at once as `{ status: 'dismissed', reason: 'unavailable' }`.
+
+## Where next
+
+- [Dialogs](/docs/dialogs/): `alert()`, `confirm()` and `dialog()`, results, stacking and sheets.
+- [Toasts](/docs/toasts/): pills, cards, promises and positions.
+- [Forms](/docs/forms/): `prompt()`, `form()` and `steps()` with typed values.
+- [Examples](/examples/): every example from the catalog, runnable in place.
+- [Playground](/playground/): edit code and run it with the whole API.
