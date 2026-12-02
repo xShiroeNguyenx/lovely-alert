@@ -1,6 +1,6 @@
 {
   "name": "lovely-alert-mcp",
-  "version": "1.0.0-beta.0",
+  "version": "1.0.0-beta.1",
   "description": "MCP server for LovelyAlert: examples, option reference, validation, code generation and live previews (MCP Apps).",
   "type": "module",
   "license": "MIT",

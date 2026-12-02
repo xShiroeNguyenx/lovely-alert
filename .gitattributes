@@ -1,0 +1,8 @@
+# Keep LF everywhere, also on Windows checkouts with core.autocrlf=true:
+# the formatter (Biome) and the build expect LF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

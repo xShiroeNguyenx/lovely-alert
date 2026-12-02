@@ -110,6 +110,28 @@ describe('effects', () => {
     await handle.result
   })
 
+  it('chime() never hangs when audio cannot start (no gesture, no device)', async () => {
+    const Real = window.AudioContext
+    let closed = false
+    // Like a headless runner without a sound card: resume() never settles.
+    class Stuck {
+      state = 'suspended'
+      resume = () => new Promise<void>(() => {})
+      close = async () => {
+        closed = true
+      }
+    }
+    window.AudioContext = Stuck as unknown as typeof AudioContext
+    try {
+      const started = performance.now()
+      await expect(chime('success')).resolves.toBeUndefined()
+      expect(performance.now() - started).toBeLessThan(2000)
+      expect(closed).toBe(true)
+    } finally {
+      window.AudioContext = Real
+    }
+  })
+
   it('chime() plays without throwing once there has been a gesture', async () => {
     await userEvent.click(document.body)
     await expect(chime('success', 0.001)).resolves.toBeUndefined()

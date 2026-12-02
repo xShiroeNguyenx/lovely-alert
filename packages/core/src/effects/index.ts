@@ -97,6 +97,9 @@ export const CHIMES: Record<Tone, readonly number[]> = {
 
 let audio: AudioContext | undefined
 
+/** How long to wait for the browser to let audio start before giving up silently (ms). */
+const RESUME_TIMEOUT = 250
+
 /**
  * A short synthesized cue for a tone. Browsers only allow sound after a user gesture, so
  * call it from a click handler (or right after one). Resolves when it has played.
@@ -104,7 +107,20 @@ let audio: AudioContext | undefined
 export async function chime(tone: Tone = 'neutral', volume = 0.12): Promise<void> {
   if (typeof AudioContext === 'undefined') return
   audio ??= new AudioContext()
-  if (audio.state === 'suspended') await audio.resume().catch(() => undefined)
+  if (audio.state === 'suspended') {
+    // resume() can stay pending forever: no user gesture yet, or no audio device at all
+    // (headless CI). Never let a sound effect block the caller.
+    await Promise.race([
+      audio.resume().catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, RESUME_TIMEOUT)),
+    ])
+  }
+  if (audio.state !== 'running') {
+    // Stay silent, and start fresh next time (the next call may follow a gesture).
+    void audio.close().catch(() => undefined)
+    audio = undefined
+    return
+  }
   const notes = CHIMES[tone]
   const step = 0.09
   const start = audio.currentTime + 0.01

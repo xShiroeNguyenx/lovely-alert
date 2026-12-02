@@ -2,7 +2,7 @@
 
 ## Trạng thái (cập nhật 2026-12-02)
 
-Phase 0–7 xong trên nhánh `rewrite/v1`; phase 8 (docs) và 9 (phát hành) đang làm. Version mọi package: `1.0.0-beta.0` (publish lên dist-tag `next`).
+Phase 0–7 xong trên nhánh `rewrite/v1`; phase 8 (docs) và 9 (phát hành) đang làm. Version mọi package: `1.0.0-beta.1` (publish lên dist-tag `next`).
 
 Lệch so với kế hoạch bên dưới (đã quyết khi làm):
 - **Kích thước**: mục tiêu `confirm` ≤ 5 kB / tất cả ≤ 12 kB **không đạt**. Đo thật (tree-shake + minify, gồm CSS): confirm ≈ 9 kB, toast ≈ 8 kB, forms ≈ 12,7 kB, cả entry ≈ 18 kB. Ngân sách khoá trong `packages/core/scripts/size.ts`.
