@@ -8,6 +8,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Browsers and their system libraries come preinstalled: no 10–20 minute apt step per run.
+    # Keep the tag equal to the playwright version in pnpm-lock.yaml (checked below).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -33,9 +39,20 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      # Browser tests run against real engines: native <dialog>, top layer, animations.
-      - name: Install browsers
-        run: pnpm --filter lovely-alert exec playwright install --with-deps chromium firefox webkit
+      # The image ships the browsers for one Playwright version only. If the lockfile moves to
+      # another version, fail here with a clear message instead of in the middle of the tests.
+      - name: Browsers in the image match the installed Playwright
+        working-directory: packages/core
+        run: |
+          node -e "
+            const { existsSync } = require('node:fs')
+            const pw = require('playwright')
+            const missing = ['chromium', 'firefox', 'webkit'].filter((b) => !existsSync(pw[b].executablePath()))
+            if (missing.length) {
+              console.error('::error::No ' + missing.join(', ') + ' for playwright ' + require('playwright/package.json').version + ' in this image. Update the container image tag to match pnpm-lock.yaml.')
+              process.exit(1)
+            }
+          "
 
       - name: Test
         run: pnpm test
