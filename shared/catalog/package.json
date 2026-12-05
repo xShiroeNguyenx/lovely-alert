@@ -1,6 +1,6 @@
 {
   "name": "@lovely-alert/catalog",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Typed examples and option reference for LovelyAlert: the single source for the docs and the MCP server.",
   "type": "module",
   "license": "MIT",

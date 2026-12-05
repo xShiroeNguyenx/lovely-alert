@@ -59,7 +59,7 @@ Install the test browsers once with `pnpm --filter lovely-alert exec playwright 
 
 ## Releasing
 
-Releases are tag-driven (`.github/workflows/release.yml`). Bump the versions, commit, push
+Releases are tag-driven (`.github/workflows/release.yml`) and use npm trusted publishing (OIDC), so no npm token is stored. Bump the versions, commit, push
 `main`, then push a `vX.Y.Z` tag that matches the versions. The workflow runs the whole gate
 before publishing. Pre-releases such as `1.0.0-beta.0` are published to the `next` dist-tag.
 

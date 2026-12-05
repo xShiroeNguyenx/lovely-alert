@@ -1,6 +1,6 @@
 {
   "name": "@lovely-alert/vue",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Vue 3 bindings for LovelyAlert: <Toaster/>, <LaDialog>, useConfirm() and a plugin.",
   "type": "module",
   "license": "MIT",

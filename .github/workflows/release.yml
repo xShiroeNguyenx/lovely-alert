@@ -4,6 +4,9 @@ name: Release
 #   1. bump every package.json version (pnpm run version-packages), commit, push main
 #   2. only then: git tag vX.Y.Z && git push origin vX.Y.Z
 # A tag pushed before the version commit would build the old code with the old version.
+#
+# Publishing uses npm trusted publishing (OIDC): no npm token is stored anywhere. Each package
+# on npmjs.com must list this repository and "release.yml" as its trusted publisher.
 on:
   push:
     tags:
@@ -11,6 +14,8 @@ on:
 
 permissions:
   contents: read
+  # Lets npm exchange a short-lived GitHub OIDC token for publish rights (trusted publishing).
+  id-token: write
 
 jobs:
   publish:
@@ -26,7 +31,13 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+          # No registry-url: it would write an _authToken line into .npmrc, and a token there
+          # can make npm skip the OIDC exchange. npm publishes to registry.npmjs.org by default.
+      # Trusted publishing needs npm >= 11.5.1 (Node 24 ships 11.x; fail clearly if not).
+      - name: npm supports trusted publishing
+        run: |
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm -v)" \
+            || { echo "::error::npm $(npm -v) is older than 11.5.1, which trusted publishing needs"; exit 1; }
 
       # A tag that does not match the package versions would publish nothing (every version
       # "already exists") or the wrong thing, without failing. Stop loudly instead.
@@ -75,9 +86,7 @@ jobs:
       - name: Dist check (size budgets + import smoke)
         run: pnpm check:dist
 
-      # pnpm rewrites `workspace:*` to real versions, skips private packages (docs) and
-      # versions that already exist on the registry.
+      # pnpm packs (turning `workspace:*` into real versions), npm publishes over OIDC with
+      # provenance. Versions already on the registry are skipped, so a re-run is safe.
       - name: Publish to npm (${{ steps.dist.outputs.tag }})
-        run: pnpm -r publish --access public --no-git-checks --tag ${{ steps.dist.outputs.tag }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/publish.mjs --tag ${{ steps.dist.outputs.tag }}

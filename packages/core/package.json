@@ -1,6 +1,6 @@
 {
   "name": "lovely-alert",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "Platform-native dialogs, toasts and sheets with spring motion. Tiny, accessible, themeable, framework-free.",
   "type": "module",
   "license": "MIT",

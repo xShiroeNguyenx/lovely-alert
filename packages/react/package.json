@@ -1,6 +1,6 @@
 {
   "name": "@lovely-alert/react",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "description": "React bindings for LovelyAlert: <Toaster/>, <Dialog>, useConfirm() and friends.",
   "type": "module",
   "license": "MIT",
